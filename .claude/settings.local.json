@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:instantdomainsearch.com)",
+      "WebFetch(domain:micro.domains)",
+      "WebFetch(domain:www.namecheap.com)",
+      "WebFetch(domain:www.name.com)",
+      "WebFetch(domain:oneword.domains)",
+      "WebFetch(domain:domain.ai)",
+      "WebFetch(domain:www.pactly.com)",
+      "Bash(dir:*)"
+    ]
+  }
+}

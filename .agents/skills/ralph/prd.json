@@ -1,0 +1,1730 @@
+{
+  "project": "PactlyCLM",
+  "branchName": "ralph/full-platform",
+  "description": "Full Platform Build (Phase 1-5) — Complete CLM platform: foundation, collaboration, AI intelligence, templates, workflows, e-signatures, CRM integrations, analytics, billing, SSO, audit logs, and enterprise hardening with E2E tests.",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Scaffold Angular 21 project with Tailwind CSS 4",
+      "description": "As a developer, I need the Angular 21 project scaffolded with zoneless change detection, SSR support, and Tailwind CSS 4 configured so that all subsequent stories have a working foundation.",
+      "acceptanceCriteria": [
+        "Angular 21 project created with standalone components and zoneless change detection (provideZonelessChangeDetection in app.config.ts)",
+        "SSR entry point exists at src/main.server.ts",
+        "Tailwind CSS 4 installed and configured with tailwind.config.ts",
+        "src/styles/styles.css includes @tailwind base/components/utilities directives",
+        "App runs with 'ng serve' and renders a blank page without errors",
+        "Vitest configured as the default test runner",
+        "Typecheck passes"
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": "Use 'ng new pactly-clm --zoneless --ssr --style=css'. Then add Tailwind CSS 4 and Vitest."
+    },
+    {
+      "id": "US-002",
+      "title": "Add Firebase configuration files",
+      "description": "As a developer, I need Firebase project configuration files in the repo so Cloud Functions, Firestore rules, and Storage rules can be deployed.",
+      "acceptanceCriteria": [
+        "firebase.json exists with hosting, firestore, storage, and functions config",
+        ".firebaserc exists with a placeholder project ID",
+        "firestore.indexes.json exists (can be empty array)",
+        "storage.rules file exists with default deny rules",
+        "functions/ directory created with package.json and tsconfig.json",
+        "functions/src/index.ts exists as the Cloud Functions entry point (can export empty placeholder)",
+        "Typecheck passes"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": "Use firebase init or create files manually. Functions should use TypeScript and 2nd gen Cloud Functions format."
+    },
+    {
+      "id": "US-003",
+      "title": "Create shared TypeScript data models",
+      "description": "As a developer, I need TypeScript interfaces for all core entities so that components and services use consistent types.",
+      "acceptanceCriteria": [
+        "src/app/shared/models/organization.model.ts has Organization interface matching Firestore schema (name, plan, billingEmail, stripeCustomerId, settings, limits, usage, timestamps)",
+        "src/app/shared/models/user.model.ts has OrgMember interface (email, displayName, role, department, status, timestamps)",
+        "src/app/shared/models/project.model.ts has Project interface (name, status, counterpartyName, dealValue, type, tags, ownerId, timestamps)",
+        "src/app/shared/models/contract.model.ts has Contract interface (title, status, statusHistory, type, parties, currentVersionId, lockStatus, dates, renewal, signerStatus, riskScore, timestamps)",
+        "src/app/shared/models/contract.model.ts also exports ContractVersion interface (versionNumber, fileUrl, fileName, fileType, fileSize, extractedText, timestamps)",
+        "All role and status fields use string literal union types (not plain string)",
+        "Typecheck passes"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Follow the Firestore schema in master-plan.md section 3. Use strict literal types for enums."
+    },
+    {
+      "id": "US-004",
+      "title": "Create environment configuration files",
+      "description": "As a developer, I need environment files for dev and production so Firebase and API keys can be configured per environment.",
+      "acceptanceCriteria": [
+        "src/environments/environment.ts exists with firebase config object (apiKey, authDomain, projectId, storageBucket, etc.) using placeholder values",
+        "src/environments/environment.prod.ts exists with production flag set to true and same firebase config shape",
+        "Both files export a typed 'environment' constant",
+        "Typecheck passes"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-005",
+      "title": "Implement app shell layout with sidebar and topbar",
+      "description": "As a user, I want to see a consistent layout with a collapsible sidebar and top navigation bar so I can navigate the application.",
+      "acceptanceCriteria": [
+        "src/app/core/layout/shell.component.ts exists as a standalone component with sidebar + topbar + router-outlet",
+        "src/app/core/layout/sidebar.component.ts renders navigation links for: Dashboard, Projects, Contracts, Templates, Workflows, Analytics, Settings",
+        "src/app/core/layout/topbar.component.ts shows app logo/name, user avatar, and sign-out button",
+        "Sidebar is collapsible (toggle button to expand/collapse)",
+        "Layout uses Tailwind CSS utility classes for styling",
+        "Shell is responsive — sidebar hides on mobile with hamburger menu",
+        "src/app/app.routes.ts uses shell as a parent layout route",
+        "Typecheck passes"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": "Use Angular standalone components, signal-based state for sidebar collapsed state. Tailwind for all styling."
+    },
+    {
+      "id": "US-006",
+      "title": "Build shared UI components: modal, toast, confirm-dialog",
+      "description": "As a developer, I need reusable modal, toast notification, and confirmation dialog components used throughout the app.",
+      "acceptanceCriteria": [
+        "src/app/shared/components/modal.component.ts: standalone overlay component with title, content projection, close button, backdrop click to close",
+        "src/app/shared/components/toast.service.ts: injectable service with success/error/info methods, auto-dismiss after timeout",
+        "src/app/shared/components/confirm-dialog.component.ts: modal variant with message, confirm/cancel buttons, returns boolean result",
+        "All components use Tailwind CSS for styling",
+        "Toast renders as a fixed-position stack in top-right corner",
+        "Typecheck passes"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-007",
+      "title": "Build shared UI components: data-table, search-input, status-badge, empty-state",
+      "description": "As a developer, I need reusable table, search, badge, and empty state components for list views across the app.",
+      "acceptanceCriteria": [
+        "src/app/shared/components/data-table.component.ts: standalone component accepting column definitions and row data via signal inputs, supports sorting by column click",
+        "src/app/shared/components/search-input.component.ts: debounced search input that emits search term via output signal",
+        "src/app/shared/components/status-badge.component.ts: colored badge that maps status strings to colors (e.g. 'active'=green, 'draft'=gray, 'expired'=red)",
+        "src/app/shared/components/empty-state.component.ts: centered icon + message + optional action button for empty list views",
+        "All components use Tailwind CSS",
+        "Typecheck passes"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-008",
+      "title": "Build file-upload component and shared pipes",
+      "description": "As a developer, I need a drag-and-drop file upload component and common pipes.",
+      "acceptanceCriteria": [
+        "src/app/shared/components/file-upload.component.ts: standalone component with drag-and-drop zone, file type validation (PDF, DOCX), size limit display, emits selected File via output",
+        "src/app/shared/pipes/relative-time.pipe.ts: transforms Firestore Timestamp or Date to relative string (e.g. '2 hours ago')",
+        "src/app/shared/pipes/truncate.pipe.ts: truncates string to specified length with ellipsis",
+        "All components use Tailwind CSS",
+        "Typecheck passes"
+      ],
+      "priority": 8,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-009",
+      "title": "Implement Firebase Auth service and route guards",
+      "description": "As a user, I want to sign up and log in with email/password or Google so that I can access my account.",
+      "acceptanceCriteria": [
+        "src/app/core/auth/auth.service.ts wraps Firebase Auth: signUp, signIn (email/password), signInWithGoogle, signOut, currentUser signal",
+        "src/app/core/auth/auth.guard.ts: canActivate guard that redirects unauthenticated users to /login",
+        "src/app/core/auth/guest.guard.ts: canActivate guard for Magic Link guests (checks role == 'guest' in custom claims)",
+        "src/app/core/auth/auth.interceptor.ts: HttpInterceptor that attaches Firebase ID token as Bearer token to API requests",
+        "Login page exists at a /login route with email/password form and Google sign-in button",
+        "Sign-up page exists at /signup with email, password, display name fields",
+        "After successful login, user is redirected to /dashboard",
+        "Firebase Auth SDK initialized in app.config.ts using provideFirebaseApp and provideAuth",
+        "Typecheck passes"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": "Install @angular/fire and firebase packages. Use AngularFire for Firebase integration."
+    },
+    {
+      "id": "US-010",
+      "title": "Implement multi-tenant organization creation and user invitation",
+      "description": "As a new user, I want to create an organization after signing up, and as an admin, I want to invite team members.",
+      "acceptanceCriteria": [
+        "src/app/core/tenant/tenant.service.ts: service that reads/writes organization documents in Firestore, exposes currentOrg signal",
+        "After first sign-up, user is prompted to create an organization (name, billing email)",
+        "Organization document is created in Firestore at organizations/{orgId} with default 'essentials' plan",
+        "Creator is added to organizations/{orgId}/members/{userId} with role 'owner'",
+        "functions/src/auth/on-create.ts: Cloud Function trigger that sets custom claims {orgId, role} on user document",
+        "Settings page section for user management: list members, invite by email",
+        "Invited users receive role 'viewer' by default",
+        "src/app/core/tenant/plan-limit.service.ts: reads organization limits and usage, exposes canUseFeature method",
+        "Typecheck passes"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": "Custom claims are set via Cloud Functions admin SDK. The on-create trigger fires on Firebase Auth user creation."
+    },
+    {
+      "id": "US-011",
+      "title": "Implement Firestore security rules for tenant isolation",
+      "description": "As a developer, I need Firestore security rules that enforce multi-tenant data isolation and role-based access.",
+      "acceptanceCriteria": [
+        "firestore.rules file contains rules matching the security rules in master-plan.md section 5.2",
+        "Helper functions: isOrgMember(orgId), hasRole(orgId, minRole), isAuthorizedGuest(contractId)",
+        "Organization documents: read by org members, write by admin+",
+        "Members subcollection: read by org members, write by admin+",
+        "Projects: read by org members, create by legal+, update/delete by admin+",
+        "Contracts: read by org members or authorized guests, create/update by legal+",
+        "Annotations: guests can create comments and suggestions only",
+        "Audit log: read by admin, create only by Cloud Functions (allow create: if false)",
+        "Negotiation tokens and research cache: server-side only (allow read, write: if false)",
+        "Typecheck passes"
+      ],
+      "priority": 11,
+      "passes": false,
+      "notes": "This is a Firestore rules file, not TypeScript. Typecheck refers to the rules syntax being valid."
+    },
+    {
+      "id": "US-012",
+      "title": "Implement RBAC role guard and role-visible directive",
+      "description": "As a developer, I need a route guard and template directive that restrict access based on user roles.",
+      "acceptanceCriteria": [
+        "src/app/core/auth/role.guard.ts: canActivate guard that checks user's role against required minimum role from route data",
+        "src/app/shared/directives/role-visible.directive.ts: structural directive *appRoleVisible='legal' that shows/hides element based on current user's role",
+        "Role hierarchy: viewer < business < legal < admin < owner",
+        "Guard redirects unauthorized users to /dashboard with a toast error",
+        "Typecheck passes"
+      ],
+      "priority": 12,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-013",
+      "title": "Implement Projects feature: list, create, and detail views",
+      "description": "As a user, I want to create projects (legal matters/deals), see them in a list, and view project details.",
+      "acceptanceCriteria": [
+        "src/app/features/projects/projects.routes.ts with lazy-loaded routes for list and detail",
+        "src/app/features/projects/stores/projects.store.ts: NgRx SignalStore with withEntities<Project>, load, create, update methods",
+        "src/app/features/projects/project-list.component.ts: data-table showing projects with columns: name, counterparty, type, status, last activity",
+        "Search/filter bar above the table (by name, status, type)",
+        "Create project dialog/form: name, counterparty name, deal value, type (dropdown: M&A, Vendor, Employment, NDA, etc.), tags",
+        "src/app/features/projects/project-detail.component.ts: shows project info, list of contracts within project, activity timeline",
+        "Projects are stored at organizations/{orgId}/projects/{projectId} in Firestore",
+        "Sidebar 'Projects' link navigates to project list",
+        "Typecheck passes"
+      ],
+      "priority": 13,
+      "passes": false,
+      "notes": "Install @ngrx/signals package. Use withEntities for entity management."
+    },
+    {
+      "id": "US-014",
+      "title": "Implement Contracts feature: list view with filters",
+      "description": "As a user, I want to see all contracts across projects in a filterable list.",
+      "acceptanceCriteria": [
+        "src/app/features/contracts/contracts.routes.ts with lazy-loaded routes",
+        "src/app/features/contracts/stores/contracts.store.ts: NgRx SignalStore with withEntities<Contract>",
+        "src/app/features/contracts/contract-list/contract-list.component.ts: data-table with columns: title, project, status, type, counterparty, risk score, expiration date",
+        "src/app/features/contracts/contract-list/contract-filters.component.ts: filter panel with status dropdown (draft, internal_review, negotiation, etc.), type filter, date range, search by title",
+        "Contracts loaded from Firestore via collectionGroup query across all projects in the org",
+        "Clicking a contract row navigates to contract detail",
+        "Sidebar 'Contracts' link navigates to contract list",
+        "Typecheck passes"
+      ],
+      "priority": 14,
+      "passes": false,
+      "notes": "Firestore collectionGroup queries require a composite index — add to firestore.indexes.json."
+    },
+    {
+      "id": "US-015",
+      "title": "Implement Contracts feature: create and detail views",
+      "description": "As a user, I want to create a new contract within a project and view its details including status history.",
+      "acceptanceCriteria": [
+        "Create contract dialog/form: title, type, parties (name + email for each party/counterparty), effective date, expiration date",
+        "New contracts are created with status 'draft' and statusHistory initialized with creation entry",
+        "src/app/features/contracts/contract-detail/contract-detail.component.ts: shows contract metadata, parties, dates, risk score, assigned user",
+        "src/app/features/contracts/contract-detail/contract-timeline.component.ts: vertical timeline showing statusHistory entries",
+        "src/app/features/contracts/contract-detail/contract-versions.component.ts: lists all uploaded file versions with version number, uploader, date, download link",
+        "Contract detail page has tabs or sections for: Overview, Versions, Timeline",
+        "Typecheck passes"
+      ],
+      "priority": 15,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-016",
+      "title": "Implement file upload to Cloud Storage with version tracking",
+      "description": "As a user, I want to upload PDF or DOCX files to a contract and have each upload tracked as a new version.",
+      "acceptanceCriteria": [
+        "Contract detail page has an upload section using the shared file-upload component",
+        "Uploaded files are stored in Cloud Storage at path: organizations/{orgId}/projects/{projectId}/contracts/{contractId}/{fileName}",
+        "Each upload creates a new version document at contracts/{contractId}/versions/{versionId}",
+        "Version document records: versionNumber (auto-incremented), fileUrl, fileName, fileType, fileSize, uploadedBy, createdAt",
+        "Contract's currentVersionId is updated to point to the new version",
+        "File type restricted to PDF and DOCX",
+        "Upload progress indicator shown during upload",
+        "Typecheck passes"
+      ],
+      "priority": 16,
+      "passes": false,
+      "notes": "Use AngularFire Storage or Firebase Storage SDK directly."
+    },
+    {
+      "id": "US-017",
+      "title": "Integrate PDF viewer for contract documents",
+      "description": "As a user, I want to view uploaded PDF contracts inline in the browser.",
+      "acceptanceCriteria": [
+        "ngx-extended-pdf-viewer package installed and configured",
+        "src/app/features/contracts/pdf-viewer/pdf-viewer.component.ts: wraps ngx-extended-pdf-viewer with contract file URL input",
+        "PDF loads from Cloud Storage signed URL or Firebase Storage download URL",
+        "Text layer enabled (text is selectable in the PDF)",
+        "Search within PDF works",
+        "Page navigation controls visible",
+        "Zoom controls available",
+        "Contract detail page shows PDF viewer when current version is a PDF",
+        "Typecheck passes"
+      ],
+      "priority": 17,
+      "passes": false,
+      "notes": "ngx-extended-pdf-viewer v25.6+ is needed for Angular 21 compatibility."
+    },
+    {
+      "id": "US-018",
+      "title": "Implement Dashboard with summary widgets",
+      "description": "As a user, I want a dashboard showing overview stats when I log in.",
+      "acceptanceCriteria": [
+        "src/app/features/dashboard/dashboard.routes.ts with lazy-loaded route",
+        "src/app/features/dashboard/dashboard.component.ts: grid layout with widget cards",
+        "src/app/features/dashboard/widgets/contracts-summary.component.ts: shows total contracts count grouped by status (draft, active, expired, etc.)",
+        "src/app/features/dashboard/widgets/pending-tasks.component.ts: shows count of pending tasks assigned to current user (placeholder data for now, tasks feature is Phase 3)",
+        "src/app/features/dashboard/widgets/renewal-alerts.component.ts: lists contracts with expiration dates within next 30 days",
+        "src/app/features/dashboard/stores/dashboard.store.ts: NgRx SignalStore that aggregates data from contracts collection",
+        "Dashboard is the default route after login (/dashboard)",
+        "Typecheck passes"
+      ],
+      "priority": 18,
+      "passes": false,
+      "notes": "deal-velocity and risk-heatmap widgets are Phase 5 (analytics). Keep dashboard simple for Phase 1."
+    },
+    {
+      "id": "US-019",
+      "title": "Build marketing landing page",
+      "description": "As a visitor, I want to see a professional landing page that explains the product and its features.",
+      "acceptanceCriteria": [
+        "src/app/features/marketing/marketing.routes.ts with lazy-loaded routes",
+        "src/app/features/marketing/landing/landing.component.ts: container for landing sections",
+        "src/app/features/marketing/landing/hero.component.ts: headline, subheadline, CTA button ('Start Free Trial')",
+        "src/app/features/marketing/landing/features-grid.component.ts: grid of 6 feature cards (AI Review, Magic Link, Templates, Workflows, E-Signatures, Analytics)",
+        "src/app/features/marketing/landing/cta-section.component.ts: bottom call-to-action with sign-up form or button",
+        "Landing page is the root route (/) for unauthenticated users",
+        "All sections use Tailwind CSS with professional styling",
+        "Typecheck passes"
+      ],
+      "priority": 19,
+      "passes": false,
+      "notes": "SSR rendering for marketing pages will be verified when Vercel deployment is set up."
+    },
+    {
+      "id": "US-020",
+      "title": "Build pricing page with tier comparison",
+      "description": "As a visitor, I want to see pricing plans compared side-by-side so I can choose a plan.",
+      "acceptanceCriteria": [
+        "src/app/features/marketing/pricing/pricing.component.ts: displays 4 pricing tiers in a comparison grid",
+        "Tiers shown: Essentials ($99/user/mo), Growth ($139/user/mo), Ultimate ($179/user/mo), Enterprise (Custom)",
+        "Each tier lists included features matching the pricing table in master-plan.md section 8",
+        "Growth plan is visually highlighted as 'Most Popular'",
+        "CTA button on each tier ('Start Trial' or 'Contact Sales' for Enterprise)",
+        "Responsive: stacks vertically on mobile",
+        "Accessible via /pricing route and linked from landing page navigation",
+        "Typecheck passes"
+      ],
+      "priority": 20,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-021",
+      "title": "Configure Vercel deployment for SSR",
+      "description": "As a developer, I need Vercel configuration so the Angular app with SSR deploys correctly.",
+      "acceptanceCriteria": [
+        "vercel.json exists with Angular SSR build configuration",
+        "Build command configured for Angular 21 SSR output",
+        "Marketing routes (/, /pricing) are server-side rendered",
+        "App routes (/dashboard, /projects, etc.) work as client-side SPA",
+        "Typecheck passes"
+      ],
+      "priority": 21,
+      "passes": false,
+      "notes": "This is a configuration file. Actual deployment verification requires a Vercel project."
+    },
+    {
+      "id": "US-022",
+      "title": "Set up app routing with lazy loading and auth protection",
+      "description": "As a developer, I need the complete routing configuration tying all Phase 1 features together with lazy loading and auth guards.",
+      "acceptanceCriteria": [
+        "src/app/app.routes.ts defines all routes: marketing (public), auth (login/signup), and app routes (protected)",
+        "App routes (dashboard, projects, contracts, settings) are wrapped in shell layout and protected by auth guard",
+        "Marketing routes (landing, pricing) are public and do not use the shell layout",
+        "All feature routes use lazy loading (loadChildren or loadComponent)",
+        "Unknown routes redirect to / (landing) for unauthenticated or /dashboard for authenticated users",
+        "Typecheck passes"
+      ],
+      "priority": 22,
+      "passes": false,
+      "notes": "This story ties together the routing from all previous stories into a coherent app.routes.ts."
+    },
+    {
+      "id": "US-023",
+      "title": "Add Phase 2 data models for negotiation and annotations",
+      "description": "As a developer, I need TypeScript interfaces for negotiation tokens, annotations, and related entities so that Phase 2 components have proper types.",
+      "acceptanceCriteria": [
+        "src/app/shared/models/negotiation.model.ts exports NegotiationToken interface: contractId, orgId, projectId, guestEmail, permissions ('comment'|'suggest'|'view')[], expiry, createdBy, revoked, createdAt",
+        "src/app/shared/models/contract.model.ts updated to export Annotation interface: type ('comment'|'suggestion'|'highlight'|'redline'), content, authorId, authorEmail, authorRole ('internal'|'guest'), status ('open'|'resolved'|'accepted'|'rejected'), pageNumber, coordinates, textRange, createdAt",
+        "All status and type fields use string literal union types",
+        "Typecheck passes"
+      ],
+      "priority": 23,
+      "passes": false,
+      "notes": "Follow the Firestore schema in master-plan.md section 3 for annotations and negotiation_tokens collections."
+    },
+    {
+      "id": "US-024",
+      "title": "Implement Magic Link token generation Cloud Function",
+      "description": "As an internal user, I want to generate a secure Magic Link for a contract so external guests can access the negotiation room.",
+      "acceptanceCriteria": [
+        "functions/src/negotiate/generate-link.ts exports an onCall 2nd-gen Cloud Function",
+        "Function accepts: contractId, projectId, guestEmail, permissions array, expiryHours",
+        "Generates a 32-byte cryptographically random token using Node.js crypto.randomBytes",
+        "Hashes the token with SHA-256",
+        "Stores the hash as document ID in negotiation_tokens/{hash} collection with all fields from the schema",
+        "Returns the raw token (NOT the hash) in the response",
+        "Validates that the caller is an authenticated org member with 'legal' role or above",
+        "Exported from functions/src/index.ts",
+        "Typecheck passes"
+      ],
+      "priority": 24,
+      "passes": false,
+      "notes": "The raw token goes in the URL. The hash is stored in Firestore. This prevents token theft from database access."
+    },
+    {
+      "id": "US-025",
+      "title": "Implement Magic Link token validation and revocation Cloud Functions",
+      "description": "As a developer, I need Cloud Functions to validate incoming tokens and exchange them for Firebase Custom Tokens, and to revoke tokens.",
+      "acceptanceCriteria": [
+        "functions/src/negotiate/validate-token.ts exports an onCall Cloud Function",
+        "Validation function: hashes incoming raw token with SHA-256, looks up negotiation_tokens/{hash}",
+        "Checks token is not expired (expiry > now) and not revoked (revoked == false)",
+        "Generates a deterministic UID: 'guest_' + SHA-256(guestEmail)",
+        "Creates Firebase Custom Auth Token via admin.auth().createCustomToken(uid, customClaims)",
+        "Custom claims include: role='guest', orgId, allowedContractId, permissions array, email",
+        "Returns the Firebase customToken to the client",
+        "functions/src/negotiate/revoke-link.ts exports an onCall Cloud Function that sets revoked=true on the token document",
+        "Revoke function validates caller is an org member with 'legal' role or above",
+        "Both functions exported from functions/src/index.ts",
+        "Typecheck passes"
+      ],
+      "priority": 25,
+      "passes": false,
+      "notes": "Custom claims are embedded in the Firebase Auth token and available in Firestore security rules via request.auth.token."
+    },
+    {
+      "id": "US-026",
+      "title": "Implement guest authentication flow in Angular",
+      "description": "As an external guest, I want to click a Magic Link and be automatically signed in to the negotiation room without creating an account.",
+      "acceptanceCriteria": [
+        "Route /negotiate handles ?token= query parameter",
+        "On route activation, the token is extracted and sent to the validateNegotiationToken Cloud Function",
+        "On success, signInWithCustomToken(auth, customToken) signs the guest in",
+        "Guest is redirected to the negotiation room for the specific contract",
+        "On failure (expired, revoked, invalid), a clear error message is shown with no access granted",
+        "Auth service currentUser signal works for guest users (role='guest')",
+        "guest.guard.ts properly identifies guest users and restricts them to the allowed contract",
+        "Typecheck passes"
+      ],
+      "priority": 26,
+      "passes": false,
+      "notes": "The guest never creates a Firebase Auth account with email/password. They only exist as custom-token users."
+    },
+    {
+      "id": "US-027",
+      "title": "Integrate SendGrid for Magic Link email delivery",
+      "description": "As an internal user, I want the Magic Link to be emailed to the external guest automatically when I invite them.",
+      "acceptanceCriteria": [
+        "functions/src/negotiate/generate-link.ts updated to send email after token creation",
+        "Email sent via SendGrid API (or Firebase SendGrid extension) to the guest's email address",
+        "Email contains: sender's name, contract title, a prominent 'Open Contract' button linking to /negotiate?token=<rawToken>",
+        "Email uses a professional HTML template with the app branding",
+        "SendGrid API key stored in Firebase Functions config (functions.config() or Secret Manager)",
+        "Email delivery failure does not block token creation (fire-and-forget with error logging)",
+        "Typecheck passes"
+      ],
+      "priority": 27,
+      "passes": false,
+      "notes": "Install @sendgrid/mail package in functions/. Use Firebase Secret Manager for the API key."
+    },
+    {
+      "id": "US-028",
+      "title": "Set up TipTap rich text editor base component",
+      "description": "As a developer, I need a TipTap editor component integrated into Angular so that contracts can be edited as rich text.",
+      "acceptanceCriteria": [
+        "@tiptap/core, @tiptap/starter-kit, and @tiptap/pm packages installed",
+        "src/app/features/contracts/contract-editor/contract-editor.component.ts: standalone component wrapping TipTap editor",
+        "Editor supports basic formatting: bold, italic, underline, headings (H1-H3), bullet lists, numbered lists, blockquotes",
+        "Editor content is two-way bindable via signal input/output (accepts and emits HTML or TipTap JSON)",
+        "Toolbar with formatting buttons displayed above the editor",
+        "Editor is styled with Tailwind CSS to look professional (proper padding, borders, focus states)",
+        "Typecheck passes"
+      ],
+      "priority": 28,
+      "passes": false,
+      "notes": "TipTap does not have an official Angular wrapper. Create a wrapper using ElementRef and TipTap's vanilla JS API. Use ngx-tiptap if compatible with Angular 21."
+    },
+    {
+      "id": "US-029",
+      "title": "Implement Yjs CRDT with Firestore provider for real-time sync",
+      "description": "As a developer, I need a Yjs document synced via Firestore so multiple users can collaboratively edit a contract in real time.",
+      "acceptanceCriteria": [
+        "yjs and y-prosemirror packages installed",
+        "src/app/core/realtime/yjs-firestore.provider.ts: custom Yjs provider that syncs Yjs document state to a Firestore sub-collection",
+        "Provider writes Yjs state updates to Firestore documents (e.g. contracts/{id}/crdt/{updateId})",
+        "Provider listens for remote updates via Firestore onSnapshot and applies them to the local Yjs doc",
+        "Provider handles initial state load (merge all existing updates on connect)",
+        "Provider cleans up listeners on destroy",
+        "Exported as an injectable Angular service",
+        "Typecheck passes"
+      ],
+      "priority": 29,
+      "passes": false,
+      "notes": "There is no official y-firestore package. Build a custom provider following the Yjs provider protocol. Alternatively, use y-websocket with a Firebase Cloud Function relay if Firestore latency is too high."
+    },
+    {
+      "id": "US-030",
+      "title": "Wire TipTap editor with Yjs for collaborative editing",
+      "description": "As a user, I want to see other users' edits in real time when we both have the contract open.",
+      "acceptanceCriteria": [
+        "contract-editor.component.ts integrates y-prosemirror collaboration plugin with the TipTap editor",
+        "Yjs document is initialized per contract using the yjs-firestore provider",
+        "Remote user cursors are visible in the editor (colored cursor with name label)",
+        "Concurrent edits merge correctly without conflicts (CRDT guarantees)",
+        "Editor content persists to Firestore via the Yjs provider (survives page refresh)",
+        "Component accepts a contractId input to determine which Yjs document to join",
+        "Typecheck passes"
+      ],
+      "priority": 30,
+      "passes": false,
+      "notes": "y-prosemirror provides the collaboration and cursor plugins for ProseMirror/TipTap."
+    },
+    {
+      "id": "US-031",
+      "title": "Implement RTDB presence service and presence-avatars component",
+      "description": "As a user, I want to see who else is currently viewing or editing the same contract.",
+      "acceptanceCriteria": [
+        "src/app/core/realtime/presence.service.ts: injectable service using Firebase Realtime Database",
+        "Service writes current user presence to /presence/{contractId}/{userId} with: displayName, color (auto-assigned), lastSeen timestamp",
+        "Service uses onDisconnect().remove() for automatic cleanup when user leaves",
+        "Service exposes an observable/signal of active users for a given contractId",
+        "src/app/shared/components/presence-avatars.component.ts: displays colored avatar circles for each online user with tooltip showing name",
+        "Maximum 5 avatars shown, with '+N' overflow indicator",
+        "Typecheck passes"
+      ],
+      "priority": 31,
+      "passes": false,
+      "notes": "Firebase RTDB (not Firestore) is used for presence because it supports onDisconnect for reliable cleanup."
+    },
+    {
+      "id": "US-032",
+      "title": "Build Negotiation Room layout and toolbar",
+      "description": "As a user (internal or guest), I want to see the negotiation room with the contract editor, a sidebar, and a toolbar for negotiation actions.",
+      "acceptanceCriteria": [
+        "src/app/features/negotiate/negotiate.routes.ts with lazy-loaded route at /negotiate/:contractId",
+        "src/app/features/negotiate/negotiate-room.component.ts: full-page layout with contract editor (left) and sidebar (right)",
+        "src/app/features/negotiate/negotiate-toolbar.component.ts: top toolbar with contract title, status badge, presence-avatars, and action buttons (Send for Signing, Lock/Unlock, Download)",
+        "Layout is responsive: sidebar collapses to a bottom sheet on mobile",
+        "Room loads contract data and initializes Yjs collaboration on mount",
+        "Presence service is started when entering the room and cleaned up on leave",
+        "src/app/features/negotiate/stores/negotiate.store.ts: NgRx SignalStore for negotiation state (contract, annotations, participants)",
+        "Typecheck passes"
+      ],
+      "priority": 32,
+      "passes": false,
+      "notes": "This is the container component. Sidebar content is built in the next story."
+    },
+    {
+      "id": "US-033",
+      "title": "Build Negotiation sidebar with comment threads",
+      "description": "As a user, I want a sidebar in the negotiation room where I can view and post comments on the contract.",
+      "acceptanceCriteria": [
+        "src/app/features/negotiate/negotiate-sidebar.component.ts: tabbed sidebar with 'Comments' and 'Activity' tabs",
+        "Comments tab shows a threaded list of all annotations of type 'comment' for the current contract",
+        "Each comment shows: author name, role badge (internal/guest), timestamp, content",
+        "Text input at bottom of sidebar to post a new comment",
+        "New comments are saved to Firestore at contracts/{contractId}/annotations/{annotationId} with type='comment'",
+        "Comments load in real-time via Firestore onSnapshot listener",
+        "Activity tab shows a feed of status changes, version uploads, and annotation events",
+        "Typecheck passes"
+      ],
+      "priority": 33,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-034",
+      "title": "Implement annotation system for comments, suggestions, and highlights",
+      "description": "As a user, I want to select text in the contract and attach comments, suggestions, or highlights to specific passages.",
+      "acceptanceCriteria": [
+        "Selecting text in the TipTap editor shows a floating toolbar with options: Comment, Suggest Edit, Highlight",
+        "Clicking 'Comment' opens a popover to enter comment text, saves annotation with textRange (start, end) referencing the selected text",
+        "Clicking 'Highlight' marks the selected text with a colored background and saves annotation with type='highlight'",
+        "Annotations are stored in Firestore at contracts/{contractId}/annotations/{annotationId}",
+        "Annotations include authorId, authorEmail, authorRole (internal or guest), and textRange",
+        "Clicking an annotation in the sidebar scrolls the editor to and highlights the referenced text",
+        "Annotations load in real-time and display inline in the editor as colored marks",
+        "Typecheck passes"
+      ],
+      "priority": 34,
+      "passes": false,
+      "notes": "Use TipTap marks or decorations to render inline annotations. textRange uses character offsets within the Yjs document."
+    },
+    {
+      "id": "US-035",
+      "title": "Implement suggestion mode with accept/reject UI",
+      "description": "As an internal user, I want to see guest edit suggestions as tracked changes that I can accept or reject individually.",
+      "acceptanceCriteria": [
+        "src/app/features/contracts/contract-editor/suggestion-mode.component.ts: component that renders suggestion decorations in the editor",
+        "When a guest edits text, the change is marked as a 'suggestion' annotation with type='suggestion' and the proposed new text in content",
+        "Suggestions render as colored strikethrough (deleted text) + colored underline (new text) inline in the editor",
+        "Each suggestion has Accept and Reject buttons visible to internal users (legal+ role)",
+        "Accepting a suggestion: merges the change into the canonical document, sets annotation status='accepted'",
+        "Rejecting a suggestion: reverts the change, sets annotation status='rejected'",
+        "Guests can only create suggestions, not directly edit the canonical text (enforced by editor config based on role)",
+        "Typecheck passes"
+      ],
+      "priority": 35,
+      "passes": false,
+      "notes": "This is similar to Google Docs suggestion mode. Use TipTap's track-changes or custom marks to implement. Guest edits are 'provisional' in Yjs metadata."
+    },
+    {
+      "id": "US-036",
+      "title": "Add clause inserter to contract editor",
+      "description": "As an internal user, I want to insert standard clauses from the clause library into the contract being edited.",
+      "acceptanceCriteria": [
+        "src/app/features/contracts/contract-editor/clause-inserter.component.ts: panel or dropdown that lists available clauses from the org's clause library",
+        "Clauses are searchable by title or category",
+        "Each clause shows its positions (standard, aggressive, fallback) and user selects which position to insert",
+        "Clicking 'Insert' places the clause text at the current cursor position in the TipTap editor",
+        "Inserted clause is visually marked (subtle left border or background) to indicate it came from the library",
+        "Clause library is read from organizations/{orgId}/clauses collection",
+        "Typecheck passes"
+      ],
+      "priority": 36,
+      "passes": false,
+      "notes": "The clause library CRUD itself is Phase 4. This story only reads existing clauses and inserts them into the editor."
+    },
+    {
+      "id": "US-037",
+      "title": "Update Firestore security rules for guest annotation permissions",
+      "description": "As a developer, I need the Firestore security rules updated to enforce that guests can only create comments and suggestions, not modify contracts directly.",
+      "acceptanceCriteria": [
+        "firestore.rules updated: guests (isAuthorizedGuest) can create annotations where type is 'comment' or 'suggestion' only",
+        "Guests cannot create annotations of type 'highlight' or 'redline'",
+        "Guests cannot update or delete any annotations (only the author can update their own)",
+        "Guests cannot write to contract documents, version documents, or review documents",
+        "Guests can read the contract and its versions (within their allowedContractId)",
+        "Guest CRDT writes are allowed to the contracts/{contractId}/crdt sub-collection (for Yjs sync)",
+        "Rules tested: guest creating a comment succeeds, guest creating a highlight is denied, guest editing contract is denied",
+        "Typecheck passes"
+      ],
+      "priority": 37,
+      "passes": false,
+      "notes": "This updates the existing firestore.rules from US-011. Add the crdt sub-collection rules for Yjs."
+    },
+    {
+      "id": "US-038",
+      "title": "Add invite-to-negotiate UI and integrate Magic Link end-to-end",
+      "description": "As an internal user, I want an 'Invite to Negotiate' button on the contract detail page that sends a Magic Link to an external party.",
+      "acceptanceCriteria": [
+        "Contract detail page has an 'Invite to Negotiate' button (visible to legal+ roles)",
+        "Clicking it opens a dialog: guest email, permissions checkboxes (view, comment, suggest), expiry duration dropdown",
+        "Submitting calls the generateNegotiationLink Cloud Function",
+        "On success, shows confirmation toast with the guest email",
+        "Contract detail page lists active negotiation links with: guest email, permissions, expiry, revoke button",
+        "Revoke button calls the revokeNegotiationLink Cloud Function and removes the link from the list",
+        "Negotiation Room is accessible via the generated link for the guest",
+        "Typecheck passes"
+      ],
+      "priority": 38,
+      "passes": false,
+      "notes": "This is the final integration story for Phase 2, tying the Magic Link backend to the Angular UI."
+    },
+    {
+      "id": "US-039",
+      "title": "Add Phase 3 data models for reviews, tasks, and playbooks",
+      "description": "As a developer, I need TypeScript interfaces for AI reviews, extracted tasks, playbooks, and research cache so Phase 3 components have proper types.",
+      "acceptanceCriteria": [
+        "src/app/shared/models/review.model.ts exports Review interface: versionId, aiModel, status ('processing'|'completed'|'failed'), playbookId, results (overallRisk, riskScore, clauses[], summary, keyTerms[], missingClauses[], conflicts[]), tokenUsage, costUsd, requestedBy, createdAt",
+        "Review.results.clauses[] typed as ClauseAnalysis: text, verbatimClause, type, risk ('low'|'medium'|'high'|'critical'), issues[], suggestions[], playbookPosition, pageNumber, textSnippet",
+        "src/app/shared/models/task.model.ts exports Task interface: projectId, contractId, source ('manual'|'ai_extracted'|'workflow'), status ('draft'|'pending'|'in_progress'|'completed'|'overdue'), summary, verbatimClause, obligationType, dueDateLogic, dueDate, assigneeRole, assigneeId, riskLevel, approvedBy, approvedAt, createdBy, createdAt",
+        "src/app/shared/models/playbook.model.ts exports Playbook interface: name, description, contractType, rules[] (clauseType, standardPosition, fallbackPositions[], redFlags[], riskLevel, guidance), createdBy, createdAt",
+        "All status and type fields use string literal union types",
+        "Typecheck passes"
+      ],
+      "priority": 39,
+      "passes": false,
+      "notes": "Follow the Firestore schema in master-plan.md section 3."
+    },
+    {
+      "id": "US-040",
+      "title": "Set up Vertex AI SDK and Gemini client service",
+      "description": "As a developer, I need a Gemini client wrapper in Cloud Functions that can call Gemini 2.5 Pro and Flash with structured output.",
+      "acceptanceCriteria": [
+        "@google-cloud/vertexai package installed in functions/",
+        "functions/src/ai/gemini.client.ts exports a GeminiClient class or functions",
+        "Client initializes VertexAI with project ID and location from environment config",
+        "Client exposes generateWithPro(prompt, systemInstruction, jsonSchema?) method using gemini-2.5-pro model",
+        "Client exposes generateWithFlash(prompt, systemInstruction, jsonSchema?) method using gemini-2.5-flash model",
+        "Both methods support optional JSON Schema parameter for structured output (responseMimeType: 'application/json', responseSchema)",
+        "Both methods support optional cachedContent parameter for context caching",
+        "Client returns typed response with text content and usage metadata (input/output/cached token counts)",
+        "Typecheck passes"
+      ],
+      "priority": 40,
+      "passes": false,
+      "notes": "Use @google-cloud/vertexai SDK. Gemini 2.5 supports full JSON Schema with $ref, anyOf, prefixItems."
+    },
+    {
+      "id": "US-041",
+      "title": "Implement document parser for PDF and DOCX text extraction",
+      "description": "As a developer, I need Cloud Functions that extract plain text from uploaded PDF and DOCX files for AI processing.",
+      "acceptanceCriteria": [
+        "pdf-parse and mammoth packages installed in functions/",
+        "functions/src/documents/parser.ts exports parseDocument(fileBuffer, fileType) function",
+        "PDF parsing: uses pdf-parse to extract text from PDF buffer, preserves page breaks with page number markers",
+        "DOCX parsing: uses mammoth to extract raw text from DOCX buffer",
+        "Function returns { text: string, pageCount: number, wordCount: number }",
+        "Handles corrupted or password-protected files gracefully with descriptive error messages",
+        "Extracted text is trimmed and normalized (collapse excessive whitespace)",
+        "Typecheck passes"
+      ],
+      "priority": 41,
+      "passes": false,
+      "notes": "This function is called by the AI review pipeline and the task extraction trigger."
+    },
+    {
+      "id": "US-042",
+      "title": "Create Zod schemas for structured AI output",
+      "description": "As a developer, I need Zod validation schemas that define the expected JSON structure for Gemini AI responses.",
+      "acceptanceCriteria": [
+        "zod package installed in functions/",
+        "functions/src/ai/schemas/review-result.schema.ts: Zod schema matching the Review.results type — overallRisk, riskScore, clauses[] (with text, verbatimClause, type, risk, issues, suggestions, pageNumber, textSnippet), summary, keyTerms[], missingClauses[], conflicts[]",
+        "functions/src/ai/schemas/task-extraction.schema.ts: Zod schema for task extraction output — array of { summary, verbatimClause, obligationType, dueDateLogic, assigneeRole, riskLevel }",
+        "functions/src/ai/schemas/clause-analysis.schema.ts: Zod schema for individual clause analysis",
+        "Each schema exports both the Zod schema and a derived JSON Schema (using zod-to-json-schema or manual conversion) for passing to Gemini's responseSchema parameter",
+        "Typecheck passes"
+      ],
+      "priority": 42,
+      "passes": false,
+      "notes": "Install zod-to-json-schema to convert Zod schemas to JSON Schema format for Gemini structured output."
+    },
+    {
+      "id": "US-043",
+      "title": "Create AI prompt templates for contract review and extraction",
+      "description": "As a developer, I need well-crafted system prompts for each AI operation so Gemini returns accurate, structured legal analysis.",
+      "acceptanceCriteria": [
+        "functions/src/ai/prompts/review.prompt.ts: system prompt for full contract review — instructs Gemini to analyze every clause, assess risk, provide suggestions, identify missing clauses, and return structured JSON",
+        "functions/src/ai/prompts/clause-extract.prompt.ts: system prompt for extracting individual clauses with their types and page locations",
+        "functions/src/ai/prompts/risk-assess.prompt.ts: system prompt for risk scoring with clear rubric (0-100 scale, criteria for low/medium/high/critical)",
+        "functions/src/ai/prompts/task-extract.prompt.ts: system prompt for extracting obligations as tasks — identifies deliverables, payments, renewals, notices, compliance items with due date logic",
+        "functions/src/ai/prompts/conflict-detect.prompt.ts: system prompt for detecting conflicts between MSA and SOW documents",
+        "functions/src/ai/prompts/chat.prompt.ts: system prompt for 'Chat with Contract' — conversational Q&A about contract contents",
+        "All prompts reference the corresponding JSON Schema for output format",
+        "Typecheck passes"
+      ],
+      "priority": 43,
+      "passes": false,
+      "notes": "Prompts should be specific about legal terminology and output format. Include few-shot examples where helpful."
+    },
+    {
+      "id": "US-044",
+      "title": "Implement Vertex AI context caching for contracts",
+      "description": "As a developer, I need context caching so that repeated AI queries against the same contract use cached tokens at 90% discount.",
+      "acceptanceCriteria": [
+        "functions/src/ai/context-cache.ts exports createContractCache(contractText, model) function",
+        "Function creates an explicit cache via vertexai.cacheManager.create() with the full contract text as content",
+        "Cache TTL defaults to 3600 seconds (1 hour), configurable",
+        "Function returns the cache name/ID for subsequent queries",
+        "exports getOrCreateCache(contractId, contractText) that checks if a valid cache exists in the contract document's geminiCacheId field before creating a new one",
+        "exports extendCacheTtl(cacheName, newTtl) to extend cache on activity",
+        "exports deleteCache(cacheName) for cleanup",
+        "Cache name is stored on the contract Firestore document in the geminiCacheId field",
+        "Typecheck passes"
+      ],
+      "priority": 44,
+      "passes": false,
+      "notes": "Context caching gives 90% input token discount on Gemini 2.5. Cache is stored server-side by Vertex AI, we only store the reference."
+    },
+    {
+      "id": "US-045",
+      "title": "Implement AI review pipeline Cloud Function",
+      "description": "As a user, I want to trigger an AI review of a contract and get structured risk analysis, clause-by-clause feedback, and suggestions.",
+      "acceptanceCriteria": [
+        "functions/src/ai/review-contract.ts exports an onCall 2nd-gen Cloud Function 'reviewContract'",
+        "Function accepts: contractId, projectId, versionId, playbookId (optional)",
+        "Pipeline steps: 1) check org AI review quota, 2) download file from Storage, 3) parse to text via parser.ts, 4) get or create context cache, 5) send to Gemini 2.5 Pro with review prompt + JSON Schema, 6) validate response with Zod schema, 7) store results in contracts/{contractId}/reviews/{reviewId}, 8) update contract riskScore, 9) increment org usage counter",
+        "If playbookId provided, playbook rules are included in the prompt",
+        "Review document created with status 'processing', updated to 'completed' or 'failed'",
+        "Token usage and cost are recorded on the review document",
+        "Function rejects if org has exceeded aiReviewsPerMonth quota",
+        "Exported from functions/src/index.ts",
+        "Typecheck passes"
+      ],
+      "priority": 45,
+      "passes": false,
+      "notes": "This is the core AI pipeline. It orchestrates parser, cache, Gemini client, and Zod validation from previous stories."
+    },
+    {
+      "id": "US-046",
+      "title": "Build review upload component for AI analysis",
+      "description": "As a user, I want to upload a contract PDF for AI review and see a progress indicator while it processes.",
+      "acceptanceCriteria": [
+        "src/app/features/review/review.routes.ts with lazy-loaded routes",
+        "src/app/features/review/review-upload.component.ts: page with file-upload component (reuses shared component) and a 'Start AI Review' button",
+        "User selects a contract (or navigates from contract detail) and optionally selects a playbook to apply",
+        "Clicking 'Start AI Review' calls the reviewContract Cloud Function",
+        "Shows processing state: spinner with 'Analyzing contract...' message",
+        "On completion, redirects to review results page",
+        "On failure, shows error message with option to retry",
+        "src/app/features/review/stores/review.store.ts: NgRx SignalStore for review state",
+        "Typecheck passes"
+      ],
+      "priority": 46,
+      "passes": false,
+      "notes": "The review can also be triggered from the contract detail page. This component is the dedicated review entry point."
+    },
+    {
+      "id": "US-047",
+      "title": "Build review results split-view UI with AI badge",
+      "description": "As a user, I want to see AI review results in a split view with the PDF on the left and analysis on the right.",
+      "acceptanceCriteria": [
+        "src/app/features/review/review-results/review-results.component.ts: split-view layout — PDF viewer on left panel, results panel on right",
+        "Results panel header shows: overall risk level badge (color-coded), risk score (0-100), review date, AI model used",
+        "Results panel body shows: summary section, key terms table, missing clauses list, conflicts list",
+        "Below summary, list of clause analysis cards (built in next story)",
+        "src/app/shared/components/ai-badge.component.ts: small badge reading 'Generated by AI' with a subtle icon, used on all AI-generated content",
+        "AI badge displayed on the review results header and on each clause card",
+        "Split view is resizable (drag handle between panels)",
+        "Typecheck passes"
+      ],
+      "priority": 47,
+      "passes": false,
+      "notes": "The PDF viewer component from US-017 is reused in the left panel."
+    },
+    {
+      "id": "US-048",
+      "title": "Build clause cards with risk badges and source anchoring",
+      "description": "As a user, I want to see each analyzed clause as a card with its risk level, and click it to jump to that clause in the PDF.",
+      "acceptanceCriteria": [
+        "src/app/features/review/review-results/clause-card.component.ts: card displaying clause analysis — verbatim text (truncated), clause type, risk badge, issues list, suggestions list",
+        "src/app/features/review/review-results/risk-badge.component.ts: colored badge for risk levels — green=low, yellow=medium, orange=high, red=critical",
+        "src/app/features/review/review-results/source-anchor.component.ts: clickable link on each clause card showing page number",
+        "Clicking source anchor scrolls the PDF viewer to the page and highlights the matching text snippet",
+        "PDF text highlighting uses the textSnippet field from clause analysis to find and highlight the text on the page",
+        "Clause cards are sortable by risk level (show highest risk first by default)",
+        "Expandable/collapsible cards — collapsed shows type + risk, expanded shows full details",
+        "Typecheck passes"
+      ],
+      "priority": 48,
+      "passes": false,
+      "notes": "Source anchoring requires communication between the results panel and PDF viewer via the parent review-results component or a shared signal."
+    },
+    {
+      "id": "US-049",
+      "title": "Implement playbook CRUD: create, edit, and list playbooks",
+      "description": "As a legal user, I want to create and manage review playbooks that define standard positions and red flags for different contract types.",
+      "acceptanceCriteria": [
+        "src/app/features/review/playbooks/playbook-list.component.ts: table listing all playbooks with name, contract type, rule count, created date",
+        "src/app/features/review/playbooks/playbook-editor.component.ts: form for creating/editing a playbook — name, description, contract type dropdown",
+        "Playbook editor has a rules section: add/remove rules, each rule has: clause type, standard position (textarea), fallback positions (list), red flags (list), risk level dropdown, guidance (textarea)",
+        "Playbooks stored at organizations/{orgId}/playbooks/{playbookId} in Firestore",
+        "Delete playbook with confirmation dialog",
+        "Accessible from Review section in sidebar navigation",
+        "Typecheck passes"
+      ],
+      "priority": 49,
+      "passes": false,
+      "notes": "Playbooks are referenced by the AI review pipeline when playbookId is provided."
+    },
+    {
+      "id": "US-050",
+      "title": "Integrate playbook selection into AI review flow",
+      "description": "As a user, I want to select a playbook when starting an AI review so the analysis uses my team's standard positions.",
+      "acceptanceCriteria": [
+        "Review upload component (US-046) updated with an optional playbook dropdown",
+        "Dropdown lists all active playbooks for the organization",
+        "Selected playbookId is passed to the reviewContract Cloud Function",
+        "reviewContract function loads the playbook document and includes its rules in the Gemini prompt",
+        "Review results show which playbook was applied (if any)",
+        "Each clause card shows the playbook position match (standard, fallback, or deviation) when a playbook was used",
+        "Clause card shows playbookPosition field value when present",
+        "Typecheck passes"
+      ],
+      "priority": 50,
+      "passes": false,
+      "notes": "The reviewContract Cloud Function already accepts playbookId from US-045. This story wires the UI and enhances the prompt."
+    },
+    {
+      "id": "US-051",
+      "title": "Implement agentic task extraction on file upload",
+      "description": "As a developer, I need a Storage trigger that automatically extracts obligations from uploaded contracts using Gemini Flash.",
+      "acceptanceCriteria": [
+        "functions/src/ai/task-extract.ts exports an onObjectFinalized 2nd-gen Cloud Function triggered on Cloud Storage uploads",
+        "Trigger filters for files in the contract storage path pattern",
+        "Function: 1) downloads uploaded file, 2) parses to text, 3) sends to Gemini 2.5 Flash with task extraction prompt + JSON Schema, 4) validates output with Zod schema",
+        "For each extracted obligation: creates a task document at organizations/{orgId}/tasks/{taskId} with source='ai_extracted', status='draft'",
+        "Task includes: summary, verbatimClause, obligationType, dueDateLogic, assigneeRole, riskLevel, linked contractId and projectId",
+        "Calculates absolute dueDate from dueDateLogic + contract effective date when possible",
+        "Uses Gemini Flash (not Pro) for speed and cost efficiency",
+        "Exported from functions/src/index.ts",
+        "Typecheck passes"
+      ],
+      "priority": 51,
+      "passes": false,
+      "notes": "This runs automatically on every contract upload. Tasks start as 'draft' and require human approval before becoming active."
+    },
+    {
+      "id": "US-052",
+      "title": "Build task list component for 'My Tasks' view",
+      "description": "As a user, I want to see all tasks assigned to me or my role across all projects in a single list.",
+      "acceptanceCriteria": [
+        "src/app/features/tasks/tasks.routes.ts with lazy-loaded routes",
+        "src/app/features/tasks/stores/tasks.store.ts: NgRx SignalStore with withEntities<Task>",
+        "src/app/features/tasks/task-list.component.ts: data-table showing tasks with columns: summary, contract title, obligation type, status, due date, risk level, source (manual/AI/workflow)",
+        "Filter bar: by status (all, pending, in_progress, completed, overdue), by obligation type, by source",
+        "Tasks loaded from organizations/{orgId}/tasks where assigneeId matches current user OR assigneeRole matches current user's role",
+        "src/app/features/tasks/task-detail.component.ts: shows full task details — verbatim clause, due date logic, linked contract (clickable), approval status",
+        "Sidebar 'Tasks' link navigates to task list (add to sidebar if not present)",
+        "Typecheck passes"
+      ],
+      "priority": 52,
+      "passes": false,
+      "notes": "Tasks are stored at org level (not nested in projects) for efficient cross-project queries."
+    },
+    {
+      "id": "US-053",
+      "title": "Build task review queue for approving AI-generated tasks",
+      "description": "As a legal user, I want to review AI-extracted tasks and approve or reject them before they become active.",
+      "acceptanceCriteria": [
+        "src/app/features/tasks/task-queue.component.ts: dedicated queue view showing only tasks with status='draft' and source='ai_extracted'",
+        "Each task card shows: summary, verbatim clause (expandable), obligation type, due date logic, calculated due date, risk level, AI badge",
+        "Each card has Approve and Reject buttons",
+        "Approve: updates task status from 'draft' to 'pending', sets approvedBy and approvedAt fields",
+        "Reject: deletes the task document (or sets status to a 'rejected' value)",
+        "Bulk actions: 'Approve All' and 'Reject All' buttons with confirmation",
+        "Queue shows count badge in sidebar navigation (number of pending draft tasks)",
+        "Typecheck passes"
+      ],
+      "priority": 53,
+      "passes": false,
+      "notes": "Human-in-the-loop approval ensures AI-generated tasks are validated before becoming actionable."
+    },
+    {
+      "id": "US-054",
+      "title": "Implement Chat with Contract Cloud Function",
+      "description": "As a developer, I need a Cloud Function that answers user questions about a contract using the cached context.",
+      "acceptanceCriteria": [
+        "functions/src/ai/chat-with-contract.ts exports an onCall 2nd-gen Cloud Function 'chatWithContract'",
+        "Function accepts: contractId, userMessage (the question), conversationHistory (array of previous messages)",
+        "Loads the contract's geminiCacheId from Firestore",
+        "If cache exists: sends query to Gemini 2.5 Pro referencing the cached content (90% token discount)",
+        "If no cache: creates one first using getOrCreateCache, then queries",
+        "Uses the chat system prompt from chat.prompt.ts",
+        "Returns: { answer: string, citations: string[], tokenUsage: { input, output, cached } }",
+        "Extends cache TTL on each query to keep it alive during active sessions",
+        "Exported from functions/src/index.ts",
+        "Typecheck passes"
+      ],
+      "priority": 54,
+      "passes": false,
+      "notes": "Conversation history is passed from the client to maintain context across turns. The contract text itself is always cached."
+    },
+    {
+      "id": "US-055",
+      "title": "Build Chat with Contract UI component",
+      "description": "As a user, I want to chat with my contract by asking questions and getting AI-powered answers about its contents.",
+      "acceptanceCriteria": [
+        "src/app/features/contracts/contract-detail/contract-chat.component.ts: chat panel on the contract detail page",
+        "Chat interface: message history area (scrollable), text input at bottom, send button",
+        "User messages display right-aligned, AI responses display left-aligned with AI badge",
+        "Sending a message calls the chatWithContract Cloud Function with the current message and conversation history",
+        "Shows typing indicator while waiting for AI response",
+        "AI responses render markdown (bold, lists, code blocks)",
+        "Conversation history is maintained in component state (not persisted to Firestore)",
+        "Chat panel is collapsible/expandable as a sidebar or tab on the contract detail page",
+        "Typecheck passes"
+      ],
+      "priority": 55,
+      "passes": false,
+      "notes": "This appears as a tab or panel on the contract detail page alongside Overview, Versions, and Timeline."
+    },
+    {
+      "id": "US-056",
+      "title": "Implement Perplexity Sonar Pro client and research cache",
+      "description": "As a developer, I need a Cloud Function that validates clause enforceability using Perplexity Sonar Pro with result caching.",
+      "acceptanceCriteria": [
+        "functions/src/ai/perplexity.client.ts: HTTP client for Perplexity Sonar Pro API (POST to https://api.perplexity.ai/chat/completions)",
+        "Client sends: model='sonar-pro', search_context_size='high', return_citations=true",
+        "functions/src/ai/validate-clause.ts exports an onCall Cloud Function 'validateClause'",
+        "Function accepts: clauseText, jurisdiction, contractType",
+        "Checks research_cache/{cacheKey} first (key = hash of clauseText + jurisdiction)",
+        "If cache hit (< 24h old): returns cached result immediately",
+        "If cache miss: calls Perplexity, parses response with inline citations, caches result in research_cache",
+        "Returns: { finding: string, citations: [{title, url}], riskAssessment: string }",
+        "Perplexity API key stored in Secret Manager",
+        "Checks org research credit quota before calling Perplexity",
+        "Exported from functions/src/index.ts",
+        "Typecheck passes"
+      ],
+      "priority": 56,
+      "passes": false,
+      "notes": "Perplexity Sonar Pro: $3/$15 per 1M tokens, 4000 RPM. Cache aggressively to control costs."
+    },
+    {
+      "id": "US-057",
+      "title": "Build research panel and citation cards UI",
+      "description": "As a user, I want to highlight a clause and click 'Validate Enforceability' to get legal research with citations.",
+      "acceptanceCriteria": [
+        "src/app/features/review/research/research-panel.component.ts: panel that displays research results for a selected clause",
+        "Triggered from clause cards in review results or from text selection in the contract editor via a 'Validate Enforceability' button",
+        "Panel shows a jurisdiction selector dropdown before running research",
+        "Calls the validateClause Cloud Function with clause text and jurisdiction",
+        "Shows loading state while Perplexity processes",
+        "src/app/features/review/research/citation-card.component.ts: card displaying a citation with title (clickable link to source URL), relevant excerpt",
+        "Research results display: finding summary, risk assessment, list of citation cards",
+        "All research output marked with AI badge",
+        "Typecheck passes"
+      ],
+      "priority": 57,
+      "passes": false,
+      "notes": "Research is available from both the review results view and the contract editor view."
+    },
+    {
+      "id": "US-058",
+      "title": "Implement usage tracking and quota enforcement per plan",
+      "description": "As a developer, I need usage tracking for AI reviews, e-signatures, and research credits with enforcement based on the org's plan limits.",
+      "acceptanceCriteria": [
+        "plan-limit.service.ts (from US-010) enhanced with methods: checkAiReviewQuota(), checkResearchQuota(), incrementAiReviewUsage(), incrementResearchUsage()",
+        "Each method reads from organizations/{orgId}/usage and compares against organizations/{orgId}/limits",
+        "Cloud Functions (reviewContract, validateClause) check quota BEFORE processing and reject with a clear error if exceeded",
+        "Angular UI shows current usage vs limit in settings or a usage dashboard widget (e.g. '7/10 AI Reviews used this month')",
+        "functions/src/scheduled/usage-reset.ts: scheduled Cloud Function that runs monthly to reset usage counters (aiReviewsUsed, eSignUsed, researchCreditsUsed) and update currentPeriodStart",
+        "Usage reset runs on the 1st of each month via Cloud Scheduler",
+        "Typecheck passes"
+      ],
+      "priority": 58,
+      "passes": false,
+      "notes": "Quota limits per plan: Essentials=10 reviews, Growth=50, Ultimate=100, Enterprise=unlimited. See master-plan.md section 8."
+    },
+    {
+      "id": "US-059",
+      "title": "Implement MSA vs SOW conflict detection",
+      "description": "As a user, I want to detect conflicts between a Master Service Agreement and a Statement of Work within the same project.",
+      "acceptanceCriteria": [
+        "Contract detail page shows a 'Detect Conflicts' button when the project contains 2+ contracts",
+        "User selects two contracts from the same project to compare (e.g. an MSA and an SOW)",
+        "Calls a new onCall Cloud Function 'detectConflicts' that: loads both contracts' text, sends to Gemini 2.5 Pro with conflict-detect.prompt.ts, returns structured conflict list",
+        "Each conflict: { clause: string, conflictsWith: string, details: string } matching the Review.results.conflicts schema",
+        "Conflicts displayed in a dedicated panel showing the conflicting clauses side-by-side with explanation",
+        "Conflict results are stored on the review document for the primary contract",
+        "Output marked with AI badge",
+        "Typecheck passes"
+      ],
+      "priority": 59,
+      "passes": false,
+      "notes": "Uses Gemini 2.5 Pro for deep reasoning across two documents. Context caching can be used if both documents are cached."
+    },
+    {
+      "id": "US-060",
+      "title": "Add Phase 4 data models for templates, workflows, intake, and signatures",
+      "description": "As a developer, I need TypeScript interfaces for templates, clauses, workflows, intake forms, intake submissions, and signatures so Phase 4 components have proper types.",
+      "acceptanceCriteria": [
+        "src/app/shared/models/template.model.ts exports Template interface: name, description, category, content (string), variables[] ({key, label, type, required, options, defaultValue}), formConfig ({pages[]}), clauseIds, isActive, createdBy, createdAt",
+        "Template.variables[].type uses literal union: 'text'|'date'|'number'|'select'|'party'|'currency'",
+        "src/app/shared/models/clause.model.ts exports Clause interface: title, category, positions[] ({label: 'standard'|'aggressive'|'fallback', content}), tags, usageCount, createdBy, createdAt",
+        "src/app/shared/models/workflow.model.ts exports Workflow interface: name, triggerType ('manual'|'intake'|'status_change'|'condition'), conditions[], steps[] ({order, type, assigneeRole, assigneeId, conditions, escalateAfterDays}), isActive, createdAt",
+        "Workflow.steps[].type uses literal union: 'approval'|'review'|'notification'|'signature'|'ai_review'",
+        "src/app/shared/models/workflow.model.ts also exports IntakeForm and IntakeSubmission interfaces matching Firestore schema",
+        "src/app/shared/models/signature.model.ts exports Signature interface: contractId, provider ('docusign'|'adobesign'), externalId, status, signers[] ({email, name, status, signedAt}), requestedBy, createdAt",
+        "Typecheck passes"
+      ],
+      "priority": 60,
+      "passes": false,
+      "notes": "Follow the Firestore schema in master-plan.md section 3 for all collections."
+    },
+    {
+      "id": "US-061",
+      "title": "Implement clause library CRUD",
+      "description": "As a legal user, I want to manage a library of reusable clauses with standard, aggressive, and fallback positions.",
+      "acceptanceCriteria": [
+        "src/app/features/templates/clause-library/clause-library.component.ts: list view showing all clauses with columns: title, category, position count, usage count, tags",
+        "Search and filter by category or tag",
+        "src/app/features/templates/clause-library/clause-editor.component.ts: create/edit form with: title, category dropdown, tags input",
+        "Clause editor has a positions section: add/remove positions, each with a label ('standard', 'aggressive', 'fallback') and a rich text content field",
+        "Clauses stored at organizations/{orgId}/clauses/{clauseId} in Firestore",
+        "Delete clause with confirmation dialog",
+        "Accessible from Templates section in sidebar navigation",
+        "Typecheck passes"
+      ],
+      "priority": 61,
+      "passes": false,
+      "notes": "This builds on the clause inserter from US-036 which reads clauses. Now we add full CRUD."
+    },
+    {
+      "id": "US-062",
+      "title": "Build template builder with TipTap and variable placeholders",
+      "description": "As a legal user, I want to create contract templates using a rich text editor with insertable variable placeholders.",
+      "acceptanceCriteria": [
+        "src/app/features/templates/templates.routes.ts with lazy-loaded routes for list and builder",
+        "src/app/features/templates/template-list.component.ts: table listing templates with name, category, variable count, active status, created date",
+        "src/app/features/templates/template-builder/template-builder.component.ts: full-page editor with TipTap for template content",
+        "Template editor extends the base TipTap setup with a custom 'variable' node type that renders as a highlighted pill/chip in the editor (e.g. {{company_name}})",
+        "Toolbar button 'Insert Variable' opens a dropdown of defined variables; clicking inserts the variable node at cursor position",
+        "Template content saved as TipTap JSON or HTML to organizations/{orgId}/templates/{templateId}",
+        "Templates can be activated/deactivated via toggle",
+        "src/app/features/templates/stores/templates.store.ts: NgRx SignalStore with withEntities<Template>",
+        "Typecheck passes"
+      ],
+      "priority": 62,
+      "passes": false,
+      "notes": "Variable placeholders are custom TipTap nodes rendered inline. They are resolved when generating a contract from the template."
+    },
+    {
+      "id": "US-063",
+      "title": "Build variable editor for template variables",
+      "description": "As a legal user, I want to define the variables used in a template with their types, labels, and validation rules.",
+      "acceptanceCriteria": [
+        "src/app/features/templates/template-builder/variable-editor.component.ts: panel or tab within the template builder for managing variables",
+        "Add/remove variables, each with: key (auto-generated slug), label (display name), type dropdown (text, date, number, select, party, currency), required toggle",
+        "For 'select' type: additional options list input (comma-separated or add/remove)",
+        "For all types: optional default value field",
+        "Variables list is two-way bound with the template's variables[] array",
+        "Variable keys must be unique within the template",
+        "Preview section shows how the form will look to users filling it out",
+        "Typecheck passes"
+      ],
+      "priority": 63,
+      "passes": false,
+      "notes": "Variables defined here are used in two places: 1) as placeholders in the template editor, 2) as fields in the intake form."
+    },
+    {
+      "id": "US-064",
+      "title": "Build form designer for multi-page questionnaires",
+      "description": "As a legal user, I want to organize template variables into a multi-page intake questionnaire.",
+      "acceptanceCriteria": [
+        "src/app/features/templates/template-builder/form-designer.component.ts: panel within the template builder for designing the intake form",
+        "Form designer shows pages as tabs, with add/remove page buttons",
+        "Each page has: title, description, and a list of assigned variable keys (drag to reorder)",
+        "Unassigned variables shown in a sidebar pool; drag variables from pool to pages",
+        "Form config saved to the template's formConfig field: { pages: [{ title, description, fields: string[] }] }",
+        "Preview button shows the form as end users will see it (rendered form with proper field types)",
+        "Typecheck passes"
+      ],
+      "priority": 64,
+      "passes": false,
+      "notes": "The form designer organizes existing template variables into pages. It does not create new variables (that's the variable editor)."
+    },
+    {
+      "id": "US-065",
+      "title": "Implement contract generation from template and form submission",
+      "description": "As a user, I want to fill out a template's intake form and have a contract automatically generated with the variable values substituted.",
+      "acceptanceCriteria": [
+        "Contract creation flow: user selects a template, fills out the multi-page form (fields rendered based on formConfig + variables), submits",
+        "On submit: template content is cloned, all {{variable_key}} placeholders are replaced with the user's input values",
+        "Generated contract document is created in Firestore with status 'draft', linked templateId, and the resolved content",
+        "Generated content is stored as a new contract version (HTML or DOCX)",
+        "functions/src/documents/generator.ts: utility that takes template HTML + variable values and produces a DOCX file (using docx library) stored in Cloud Storage",
+        "After generation, user is redirected to the new contract's detail page",
+        "Typecheck passes"
+      ],
+      "priority": 65,
+      "passes": false,
+      "notes": "Install the 'docx' npm package in functions/ for DOCX generation. The generated DOCX is uploaded to Storage and linked as version 1."
+    },
+    {
+      "id": "US-066",
+      "title": "Implement JSON rules engine for workflow evaluation",
+      "description": "As a developer, I need a backend rules engine that evaluates contract metadata against workflow conditions to determine routing.",
+      "acceptanceCriteria": [
+        "functions/src/workflows/engine.ts exports evaluateConditions(conditions, contractData) function",
+        "Supports operators: 'gt', 'lt', 'eq', 'contains', 'in' as defined in the workflow conditions schema",
+        "Conditions reference contract fields using dot notation (e.g. 'contract.value.amount', 'contract.type')",
+        "Function returns boolean: true if all conditions match, false otherwise",
+        "functions/src/workflows/engine.ts also exports executeWorkflowStep(step, context) that dispatches based on step type: 'approval' creates approval task, 'notification' sends notification, 'ai_review' triggers review, 'signature' triggers e-sign",
+        "Engine processes steps in order, advancing to next step only when current completes",
+        "Typecheck passes"
+      ],
+      "priority": 66,
+      "passes": false,
+      "notes": "This is an Ironclad-style JSON rules engine. Keep it simple: linear step execution with conditional skip."
+    },
+    {
+      "id": "US-067",
+      "title": "Implement contract status state machine",
+      "description": "As a developer, I need a state machine that enforces valid contract status transitions and triggers workflows on status changes.",
+      "acceptanceCriteria": [
+        "functions/src/workflows/state-machine.ts exports a state machine defining valid transitions: draft→internal_review, internal_review→negotiation, negotiation→approval, approval→signing, signing→active, active→expired, active→terminated, and relevant reverse/skip transitions",
+        "Exports transitionStatus(contractId, newStatus, userId) function that: validates transition is allowed, updates contract status, appends to statusHistory, triggers any workflows with triggerType='status_change' that match",
+        "functions/src/workflows/triggers.ts: Firestore onUpdate trigger on contract documents that detects status changes and initiates matching workflows",
+        "Invalid transitions are rejected with a descriptive error",
+        "Status change is recorded in the contract's statusHistory array with timestamp and userId",
+        "Typecheck passes"
+      ],
+      "priority": 67,
+      "passes": false,
+      "notes": "State machine transitions: draft → internal_review → negotiation → approval → signing → active → expired/terminated."
+    },
+    {
+      "id": "US-068",
+      "title": "Build workflow builder UI",
+      "description": "As a legal user, I want to create and edit workflows with steps, conditions, and assignees using a visual builder.",
+      "acceptanceCriteria": [
+        "src/app/features/workflows/workflows.routes.ts with lazy-loaded routes",
+        "src/app/features/workflows/workflow-builder.component.ts: form for creating/editing a workflow — name, trigger type dropdown (manual, intake, status_change, condition)",
+        "Conditions section: add/remove conditions, each with field path input, operator dropdown, value input",
+        "src/app/features/workflows/workflow-canvas.component.ts: visual step editor showing steps as connected cards in a vertical flow",
+        "Add step button: select type (approval, review, notification, signature, ai_review), set assignee role or specific user, optional step-level conditions, optional escalation days",
+        "Steps are reorderable via drag-and-drop",
+        "Workflows stored at organizations/{orgId}/workflows/{workflowId}",
+        "src/app/features/workflows/stores/workflows.store.ts: NgRx SignalStore with withEntities<Workflow>",
+        "Workflow list view with name, trigger type, step count, active toggle",
+        "Typecheck passes"
+      ],
+      "priority": 68,
+      "passes": false,
+      "notes": "The workflow canvas is a simplified visual editor showing steps as cards in a vertical sequence, not a full node-graph editor."
+    },
+    {
+      "id": "US-069",
+      "title": "Build approval queue for workflow approvals",
+      "description": "As a user, I want to see contracts pending my approval and approve or reject them with comments.",
+      "acceptanceCriteria": [
+        "src/app/features/workflows/approval-queue.component.ts: list of contracts currently in an approval step assigned to the current user or their role",
+        "Each item shows: contract title, project name, workflow name, current step, requested by, time waiting",
+        "Approve button: advances contract to next workflow step, records approval in status history",
+        "Reject button: opens a comment input, records rejection with reason, moves contract back to previous status or a 'rejected' state",
+        "Approval/rejection calls the workflow engine to advance or revert the workflow",
+        "Count badge shown in sidebar navigation for pending approvals",
+        "Accessible from sidebar or topbar notification area",
+        "Typecheck passes"
+      ],
+      "priority": 69,
+      "passes": false,
+      "notes": "Approvals are workflow steps of type 'approval'. The engine creates approval tasks assigned to the step's assigneeRole."
+    },
+    {
+      "id": "US-070",
+      "title": "Build intake form builder and form list",
+      "description": "As a legal user, I want to create intake forms that business users can submit to request new contracts.",
+      "acceptanceCriteria": [
+        "src/app/features/workflows/intake-forms/intake-form-list.component.ts: table listing intake forms with name, linked template, linked workflow, public toggle",
+        "src/app/features/workflows/intake-forms/intake-form-builder.component.ts: form for creating/editing an intake form",
+        "Builder has: name, fields section (add/remove fields with key, label, type, required, options), target template dropdown (optional), target workflow dropdown (optional), public toggle",
+        "Intake forms stored at organizations/{orgId}/intakeForms/{formId}",
+        "If linked to a template, fields are pre-populated from the template's variables",
+        "Typecheck passes"
+      ],
+      "priority": 70,
+      "passes": false,
+      "notes": "Intake forms can be standalone or linked to a template. When linked, submitting the form generates a contract from the template."
+    },
+    {
+      "id": "US-071",
+      "title": "Implement public intake form submission and workflow trigger",
+      "description": "As a business user or external requester, I want to submit an intake form that creates a contract request and triggers the assigned workflow.",
+      "acceptanceCriteria": [
+        "src/app/features/workflows/intake-forms/intake-form-public.component.ts: standalone page that renders an intake form by formId from the URL",
+        "Public forms (isPublic=true) are accessible without authentication at /intake/:formId",
+        "Private forms require org member authentication",
+        "Submitting the form creates an intakeSubmission document at organizations/{orgId}/intakeSubmissions/{submissionId} with status 'pending'",
+        "If the form has a targetTemplateId: automatically generates a contract from the template using the submitted data (reuses generation logic from US-065)",
+        "If the form has a targetWorkflowId: automatically starts the linked workflow on the generated contract",
+        "Submitter sees a confirmation page after submission",
+        "Typecheck passes"
+      ],
+      "priority": 71,
+      "passes": false,
+      "notes": "This ties together templates, forms, and workflows into a self-service contract request flow."
+    },
+    {
+      "id": "US-072",
+      "title": "Implement DocuSign OAuth integration and envelope creation",
+      "description": "As an admin, I want to connect DocuSign and as a legal user, I want to send contracts for e-signature via DocuSign.",
+      "acceptanceCriteria": [
+        "functions/src/integrations/docusign/auth.ts: implements DocuSign OAuth 2.0 JWT grant flow for server-to-server authentication",
+        "OAuth tokens stored securely in organizations/{orgId}/integrations/docusign with encrypted config",
+        "functions/src/integrations/docusign/envelopes.ts: exports createEnvelope(contractId, signers[]) that creates a DocuSign envelope with the contract PDF and signer list",
+        "Envelope creation: downloads contract PDF from Storage, creates envelope via DocuSign REST API v2.1, sets signing order and fields",
+        "Returns the DocuSign envelopeId stored on the signature document",
+        "Settings page has a 'Connect DocuSign' button that initiates the OAuth flow",
+        "src/app/features/signatures/signature-request.component.ts: form for selecting signers (name, email, order) and sending for signature",
+        "Signature request creates a document at organizations/{orgId}/signatures/{signatureId} with provider='docusign'",
+        "Typecheck passes"
+      ],
+      "priority": 72,
+      "passes": false,
+      "notes": "Use DocuSign's JWT grant for server-side auth. The eSign REST API v2.1 endpoint creates and sends envelopes."
+    },
+    {
+      "id": "US-073",
+      "title": "Implement Adobe Sign integration",
+      "description": "As an admin, I want to connect Adobe Sign as an alternative e-signature provider.",
+      "acceptanceCriteria": [
+        "functions/src/integrations/adobe-sign/client.ts: Adobe Sign REST API client with OAuth 2.0 authentication",
+        "OAuth tokens stored in organizations/{orgId}/integrations/adobesign",
+        "Client exports createAgreement(contractId, signers[]) that creates an Adobe Sign agreement with the contract PDF",
+        "Settings page has a 'Connect Adobe Sign' button alongside the DocuSign option",
+        "Signature request component (US-072) updated with a provider selector: DocuSign or Adobe Sign",
+        "Selected provider determines which integration is called",
+        "Signature document created with provider='adobesign' when Adobe Sign is used",
+        "Typecheck passes"
+      ],
+      "priority": 73,
+      "passes": false,
+      "notes": "Adobe Sign is the secondary e-signature provider. API structure is similar to DocuSign."
+    },
+    {
+      "id": "US-074",
+      "title": "Implement signature status tracking and webhook handlers",
+      "description": "As a user, I want to track the signing progress of sent contracts and see real-time status updates from e-signature providers.",
+      "acceptanceCriteria": [
+        "functions/src/integrations/docusign/webhooks.ts: HTTP Cloud Function that handles DocuSign Connect webhook events (envelope-sent, envelope-delivered, envelope-signed, envelope-declined, envelope-voided)",
+        "Webhook updates the signature document's status and individual signer statuses in Firestore",
+        "When all signers complete: updates contract status to 'active' via the state machine, sets signedDate",
+        "src/app/features/signatures/signature-tracker.component.ts: panel on contract detail showing signer list with status icons (pending, sent, viewed, signed, declined) and timestamps",
+        "Signature tracker refreshes via Firestore onSnapshot listener",
+        "functions/src/integrations/docusign/webhooks.ts validates webhook signature using DocuSign HMAC verification",
+        "Adobe Sign webhook handler follows the same pattern for its event types",
+        "Typecheck passes"
+      ],
+      "priority": 74,
+      "passes": false,
+      "notes": "DocuSign Connect sends POST requests to a registered URL. Use HMAC verification to validate authenticity."
+    },
+    {
+      "id": "US-075",
+      "title": "Implement notification service with email and in-app channels",
+      "description": "As a developer, I need a central notification service that dispatches notifications via email (SendGrid) and in-app channels.",
+      "acceptanceCriteria": [
+        "functions/src/workflows/notifications.ts exports sendNotification(type, recipients[], data) function",
+        "Notification types: 'approval_requested', 'contract_signed', 'task_assigned', 'review_completed', 'renewal_reminder', 'magic_link_sent'",
+        "Email channel: sends via SendGrid with HTML templates per notification type",
+        "In-app channel: writes notification documents to a user's notification subcollection or org-level collection",
+        "src/app/core/notifications/notification.service.ts: Angular service that listens for in-app notifications via Firestore onSnapshot",
+        "Topbar shows a bell icon with unread notification count badge",
+        "Clicking bell opens a dropdown showing recent notifications with message, timestamp, and link to relevant entity",
+        "Mark as read on click or via 'Mark all as read' button",
+        "Typecheck passes"
+      ],
+      "priority": 75,
+      "passes": false,
+      "notes": "SendGrid was already set up in US-027 for Magic Link emails. This extends it with template-based transactional emails for all notification types."
+    },
+    {
+      "id": "US-076",
+      "title": "Implement Slack and Teams notification dispatchers",
+      "description": "As an admin, I want to connect Slack or Microsoft Teams so my team receives contract notifications in their chat tools.",
+      "acceptanceCriteria": [
+        "functions/src/integrations/slack/notifications.ts: sends notifications to Slack via incoming webhook URL",
+        "Slack messages formatted as rich blocks with contract title, status, action link",
+        "functions/src/integrations/teams/notifications.ts: sends notifications to Teams via incoming webhook URL",
+        "Teams messages formatted as Adaptive Cards with contract details and action button",
+        "Settings page has 'Connect Slack' and 'Connect Teams' sections with webhook URL input fields",
+        "Integration config stored at organizations/{orgId}/integrations/slack and /teams",
+        "Notification service (US-075) dispatches to Slack/Teams channels in addition to email and in-app when integrations are active",
+        "Typecheck passes"
+      ],
+      "priority": 76,
+      "passes": false,
+      "notes": "Start with incoming webhooks (simplest). Full OAuth Slack app can be a future enhancement."
+    },
+    {
+      "id": "US-077",
+      "title": "Implement renewal reminder scheduled function",
+      "description": "As a user, I want to receive automated reminders when contracts are approaching their renewal or expiration dates.",
+      "acceptanceCriteria": [
+        "functions/src/scheduled/renewal-reminders.ts: scheduled Cloud Function that runs daily via Cloud Scheduler",
+        "Queries all active contracts across all organizations where expirationDate or renewalDate is within the next 30, 14, or 7 days",
+        "For contracts with autoRenew=true and noticePeriodDays set: checks if current date is within the notice period",
+        "Sends notifications via the notification service (email + in-app + Slack/Teams if connected) to the contract's assignedTo user and org admins",
+        "Sets renewal.reminderSent=true on the contract to avoid duplicate reminders for the same period",
+        "Dashboard renewal-alerts widget (US-018) reads from the same data source",
+        "Exported from functions/src/index.ts",
+        "Typecheck passes"
+      ],
+      "priority": 77,
+      "passes": false,
+      "notes": "Cloud Scheduler cron expression: '0 8 * * *' (daily at 8 AM UTC). Query across all orgs using collectionGroup."
+    },
+    {
+      "id": "US-078",
+      "title": "Implement redline/diff viewer between contract versions",
+      "description": "As a user, I want to compare two versions of a contract and see the differences highlighted (redline view).",
+      "acceptanceCriteria": [
+        "diff-match-patch package installed",
+        "functions/src/documents/diff.ts: exports generateDiff(textA, textB) that produces an HTML diff showing insertions (green) and deletions (red strikethrough)",
+        "src/app/features/contracts/contract-editor/redline-viewer.component.ts: standalone component that displays the diff HTML",
+        "Contract versions page has a 'Compare Versions' button: user selects two versions to compare",
+        "Diff is generated by calling a Cloud Function that downloads both versions' text, runs diff-match-patch, returns HTML diff",
+        "Diff HTML is stored on the newer version document's diffHtml field for caching",
+        "Redline viewer supports side-by-side or inline diff modes toggle",
+        "Typecheck passes"
+      ],
+      "priority": 78,
+      "passes": false,
+      "notes": "diff-match-patch provides character-level diffs. Convert to word-level for better readability in contract context."
+    },
+    {
+      "id": "US-079",
+      "title": "Implement Salesforce sync for contracts and opportunities",
+      "description": "As an admin, I want to connect Salesforce so contracts sync bidirectionally with Salesforce opportunities.",
+      "acceptanceCriteria": [
+        "functions/src/integrations/salesforce/sync.ts: Salesforce REST API client with OAuth 2.0 authentication",
+        "Settings page has 'Connect Salesforce' button that initiates OAuth flow and stores tokens at organizations/{orgId}/integrations/salesforce",
+        "Sync from Salesforce: when an Opportunity is won, create a contract shell in Pactly with counterparty name, deal value, and type pre-filled",
+        "Sync to Salesforce: when a contract status changes (signed, expired, terminated), update the linked Opportunity's custom fields",
+        "Field mapping configuration: admin can map Salesforce fields to Pactly contract fields in settings",
+        "Sync runs on contract status change via Firestore trigger and on Salesforce webhook (outbound message)",
+        "Integration status shown on settings page (connected, last sync time, error count)",
+        "Typecheck passes"
+      ],
+      "priority": 79,
+      "passes": false,
+      "notes": "Use Salesforce REST API with OAuth 2.0 Web Server flow. Store refresh tokens securely."
+    },
+    {
+      "id": "US-080",
+      "title": "Implement HubSpot sync for contracts and deals",
+      "description": "As an admin, I want to connect HubSpot so contracts sync bidirectionally with HubSpot deals.",
+      "acceptanceCriteria": [
+        "functions/src/integrations/hubspot/sync.ts: HubSpot API client with OAuth 2.0 authentication",
+        "Settings page has 'Connect HubSpot' button that initiates OAuth flow and stores tokens at organizations/{orgId}/integrations/hubspot",
+        "Sync from HubSpot: when a Deal reaches 'closed won' stage, create a contract shell in Pactly",
+        "Sync to HubSpot: when a contract status changes, update the linked Deal's properties",
+        "Field mapping configuration similar to Salesforce integration",
+        "Sync runs on contract status change and on HubSpot webhook events",
+        "Integration status shown on settings page",
+        "Typecheck passes"
+      ],
+      "priority": 80,
+      "passes": false,
+      "notes": "HubSpot API v3 with OAuth 2.0. Similar pattern to Salesforce integration."
+    },
+    {
+      "id": "US-081",
+      "title": "Set up public REST API with Express middleware and rate limiting",
+      "description": "As a developer, I need an Express-based REST API on Cloud Functions with API key authentication and rate limiting for external consumers.",
+      "acceptanceCriteria": [
+        "functions/src/api/middleware.ts: Express middleware for API key validation — reads API key from x-api-key header, hashes it, looks up in organizations/{orgId}/apiKeys collection",
+        "Middleware extracts orgId from the matched API key and attaches it to the request context",
+        "Rate limiting middleware: tracks request counts per API key in Firestore or in-memory cache, enforces configurable rate limit (default 100 req/min)",
+        "Returns 401 for invalid/missing API key, 429 for rate limit exceeded",
+        "Express app mounted as a 2nd-gen HTTP Cloud Function at /api/v1/*",
+        "CORS configured for cross-origin access",
+        "Exported from functions/src/index.ts",
+        "Typecheck passes"
+      ],
+      "priority": 81,
+      "passes": false,
+      "notes": "Express runs inside a Cloud Function. The API key system is separate from Firebase Auth — it's for machine-to-machine API access."
+    },
+    {
+      "id": "US-082",
+      "title": "Implement API key management UI",
+      "description": "As an admin, I want to create, view, and revoke API keys for programmatic access to the platform.",
+      "acceptanceCriteria": [
+        "src/app/features/settings/api-keys.component.ts: page listing API keys with columns: name, prefix (first 8 chars), permissions, created date, last used, expires at",
+        "Create API key dialog: name, permissions checkboxes (read_contracts, write_contracts, read_templates), optional expiration date",
+        "On create: generates a random API key, displays it ONCE to the user (with copy button and warning it won't be shown again), stores bcrypt hash in organizations/{orgId}/apiKeys/{keyId}",
+        "Revoke button deletes the API key document with confirmation",
+        "API keys can have scoped permissions stored in the permissions array",
+        "Accessible from Settings > API Keys (admin+ role only)",
+        "Typecheck passes"
+      ],
+      "priority": 82,
+      "passes": false,
+      "notes": "The raw key is shown only once at creation. Only the bcrypt hash is stored. Prefix is stored for display identification."
+    },
+    {
+      "id": "US-083",
+      "title": "Implement public REST API endpoints for contracts and templates",
+      "description": "As an API consumer, I want REST endpoints to list, read, and create contracts and templates programmatically.",
+      "acceptanceCriteria": [
+        "functions/src/api/contracts.api.ts: Express router with endpoints — GET /contracts (list with pagination, filter by status/type), GET /contracts/:id (detail with versions), POST /contracts (create), PATCH /contracts/:id (update status)",
+        "functions/src/api/templates.api.ts: Express router with endpoints — GET /templates (list), GET /templates/:id (detail)",
+        "All endpoints scoped to the org identified by the API key",
+        "Responses follow consistent JSON format: { data, meta: { page, total } } for lists, { data } for single items",
+        "Error responses follow format: { error: { code, message } }",
+        "Endpoints respect the API key's permissions array",
+        "Typecheck passes"
+      ],
+      "priority": 83,
+      "passes": false,
+      "notes": "RESTful endpoints mounted under /api/v1/. Pagination via ?page=&limit= query params."
+    },
+    {
+      "id": "US-084",
+      "title": "Implement outgoing webhook system for event dispatch",
+      "description": "As an admin, I want to register webhook URLs that receive POST notifications when contract events occur.",
+      "acceptanceCriteria": [
+        "src/app/features/settings/webhooks.component.ts (new or add section to existing settings): CRUD for webhook registrations — URL, event types (contract.created, contract.signed, review.completed, etc.), active toggle",
+        "Webhooks stored at organizations/{orgId}/webhooks/{webhookId} with HMAC signing secret auto-generated",
+        "functions/src/api/webhooks-outgoing.ts: dispatches events to registered webhook URLs — POST with JSON payload signed via HMAC-SHA256 in X-Signature header",
+        "Dispatch triggered by Firestore triggers on contract, review, and signature document changes",
+        "Retry logic: up to 3 attempts with exponential backoff on non-2xx responses",
+        "Webhook delivery log: store recent delivery attempts (success/failure, status code, timestamp) on the webhook document",
+        "Settings page shows delivery status per webhook (healthy, failing, disabled)",
+        "Typecheck passes"
+      ],
+      "priority": 84,
+      "passes": false,
+      "notes": "HMAC signing allows consumers to verify webhook authenticity. Secret shown once at creation, same pattern as API keys."
+    },
+    {
+      "id": "US-085",
+      "title": "Implement Stripe Checkout and Customer Portal integration",
+      "description": "As a user, I want to subscribe to a paid plan via Stripe Checkout and manage my billing through the Stripe Customer Portal.",
+      "acceptanceCriteria": [
+        "functions/src/billing/checkout.ts: onCall Cloud Function that creates a Stripe Checkout Session for the selected plan (Essentials, Growth, Ultimate)",
+        "Checkout session configured with: price ID per plan, quantity = number of seats, success/cancel redirect URLs",
+        "functions/src/billing/portal.ts: onCall Cloud Function that creates a Stripe Customer Portal session for managing subscriptions, payment methods, and invoices",
+        "src/app/features/settings/billing.component.ts: billing page showing current plan, usage stats, 'Upgrade' button (launches Checkout), 'Manage Billing' button (launches Portal)",
+        "Stripe Customer ID and Subscription ID stored on the organization document",
+        "Stripe API key stored in Secret Manager",
+        "Typecheck passes"
+      ],
+      "priority": 85,
+      "passes": false,
+      "notes": "Install stripe package in functions/. Use Stripe price IDs for each plan tier."
+    },
+    {
+      "id": "US-086",
+      "title": "Implement Stripe webhook handler and usage metering",
+      "description": "As a developer, I need Stripe webhooks to handle subscription changes and usage-based billing events.",
+      "acceptanceCriteria": [
+        "functions/src/billing/webhooks.ts: HTTP Cloud Function handling Stripe webhook events",
+        "Handles: checkout.session.completed (provision new subscription), invoice.paid (update billing status), customer.subscription.updated (plan changes), customer.subscription.deleted (cancel/downgrade)",
+        "On subscription change: updates organization's plan, limits, and stripeSubscriptionId in Firestore",
+        "On cancellation: downgrades org to a free/limited state",
+        "Webhook signature verification using Stripe's webhook signing secret",
+        "functions/src/billing/metering.ts: reports usage events to Stripe for metered billing items (AI reviews, e-signatures used beyond plan limits)",
+        "Metering runs on each AI review and e-signature completion via Firestore triggers",
+        "Typecheck passes"
+      ],
+      "priority": 86,
+      "passes": false,
+      "notes": "Stripe webhooks use the stripe-signature header for verification. Metered billing reports usage for overage charges."
+    },
+    {
+      "id": "US-087",
+      "title": "Build analytics dashboard with deal velocity chart",
+      "description": "As a user, I want an analytics dashboard showing contract performance metrics including how long contracts spend in each stage.",
+      "acceptanceCriteria": [
+        "src/app/features/analytics/analytics.routes.ts with lazy-loaded routes",
+        "src/app/features/analytics/analytics-dashboard.component.ts: full-page analytics view with chart widgets",
+        "src/app/features/analytics/stores/analytics.store.ts: NgRx SignalStore that queries and aggregates contract data for analytics",
+        "src/app/features/dashboard/widgets/deal-velocity.component.ts: bar or waterfall chart showing average time contracts spend in each status stage (draft, review, negotiation, approval, signing)",
+        "Deal velocity data calculated from statusHistory timestamps across all contracts in the org",
+        "Chart rendered using Chart.js (install chart.js and ng2-charts packages)",
+        "Time period selector: last 30 days, 90 days, 12 months",
+        "Sidebar 'Analytics' link navigates to analytics dashboard",
+        "Typecheck passes"
+      ],
+      "priority": 87,
+      "passes": false,
+      "notes": "Install chart.js and ng2-charts (Angular wrapper). Deal velocity = average duration per stage across completed contracts."
+    },
+    {
+      "id": "US-088",
+      "title": "Build risk heatmap visualization",
+      "description": "As a user, I want a risk heatmap showing risk distribution across counterparties and contract types.",
+      "acceptanceCriteria": [
+        "src/app/features/analytics/risk-heatmap-full.component.ts: full-page heatmap visualization",
+        "Heatmap axes: counterparty name (Y-axis) × contract type (X-axis), cell color = average risk score (green→yellow→red)",
+        "Cell click drills down to show the individual contracts matching that counterparty + type combination",
+        "src/app/features/dashboard/widgets/risk-heatmap.component.ts: compact version of the heatmap for the main dashboard",
+        "Data aggregated from contract riskScore fields grouped by counterparty and type",
+        "Rendered using Chart.js matrix/heatmap plugin or a custom Tailwind CSS grid with color interpolation",
+        "Typecheck passes"
+      ],
+      "priority": 88,
+      "passes": false,
+      "notes": "Chart.js doesn't have a native heatmap. Use chartjs-chart-matrix plugin or build a custom CSS grid heatmap."
+    },
+    {
+      "id": "US-089",
+      "title": "Build custom report builder",
+      "description": "As a user, I want to build custom reports by selecting data sources, filters, columns, and export the results.",
+      "acceptanceCriteria": [
+        "src/app/features/analytics/report-builder.component.ts: form-based report builder",
+        "Data source selector: Contracts, Tasks, Reviews, Signatures",
+        "Column picker: checkboxes for available fields based on selected data source",
+        "Filter builder: add/remove conditions (field, operator, value) similar to workflow conditions",
+        "Preview section: shows first 20 rows of results in a data-table",
+        "Export buttons: CSV and JSON download of full results",
+        "Saved reports: store report configuration in Firestore, list previously saved reports",
+        "Typecheck passes"
+      ],
+      "priority": 89,
+      "passes": false,
+      "notes": "Keep the report builder simple: it queries Firestore with the specified filters and returns formatted results. Not a full BI tool."
+    },
+    {
+      "id": "US-090",
+      "title": "Implement SSO/SAML configuration",
+      "description": "As an enterprise admin, I want to configure SAML SSO so my team can log in via our identity provider.",
+      "acceptanceCriteria": [
+        "src/app/features/settings/sso-config.component.ts: SSO configuration page for admin+ roles",
+        "Form fields: provider type (SAML or OIDC), entity ID / issuer URL, SSO URL, certificate (paste or upload)",
+        "Configuration saved to organizations/{orgId}/settings.sso in Firestore",
+        "functions/src/auth/sso-setup.ts: Cloud Function that creates/updates a Firebase Auth SAML or OIDC provider configuration using admin.auth().createProviderConfig() or updateProviderConfig()",
+        "Login page updated: if org has SSO enabled, shows 'Sign in with SSO' button that initiates the SAML/OIDC flow via Firebase Auth signInWithPopup or signInWithRedirect",
+        "SSO users are automatically mapped to their org based on email domain",
+        "Feature gated to Ultimate and Enterprise plans",
+        "Typecheck passes"
+      ],
+      "priority": 90,
+      "passes": false,
+      "notes": "Firebase Auth supports SAML and OIDC provider configuration via Admin SDK. SSO is an Ultimate+ plan feature."
+    },
+    {
+      "id": "US-091",
+      "title": "Implement audit log trigger and viewer",
+      "description": "As an admin, I want an immutable audit log of all significant actions in the platform.",
+      "acceptanceCriteria": [
+        "functions/src/audit/logger.ts: Firestore onWrite trigger that logs changes to contracts, reviews, templates, workflows, members, and settings",
+        "Each audit entry written to organizations/{orgId}/auditLog/{logId} with: action (e.g. 'contract.created', 'review.completed', 'member.invited'), entityType, entityId, userId, userEmail, details (changed fields), ip address, createdAt",
+        "Audit log documents are immutable — Firestore rules prevent update and delete (allow create: if false ensures only Cloud Functions write)",
+        "src/app/features/settings/audit-log.component.ts: searchable, filterable table showing audit entries (admin+ only)",
+        "Filters: by action type, entity type, user, date range",
+        "functions/src/scheduled/audit-archive.ts: monthly scheduled function that moves audit logs older than 12 months to Cloud Storage as JSON archive files",
+        "Feature gated to Growth+ plans",
+        "Typecheck passes"
+      ],
+      "priority": 91,
+      "passes": false,
+      "notes": "Audit logs must be immutable for compliance (SOC2). Only Cloud Functions write them, never client-side."
+    },
+    {
+      "id": "US-092",
+      "title": "Implement white-label branding settings",
+      "description": "As an enterprise admin, I want to customize the platform appearance with my company's logo and brand colors.",
+      "acceptanceCriteria": [
+        "src/app/features/settings/branding.component.ts: branding configuration page",
+        "Upload company logo (stored in Cloud Storage, URL saved to org settings.branding.logo)",
+        "Primary color picker (hex value saved to settings.branding.primaryColor)",
+        "Company name field (saved to settings.branding.companyName)",
+        "Logo replaces the default app logo in the sidebar and topbar",
+        "Primary color applied as CSS custom property (--brand-primary) used by Tailwind for primary color tokens",
+        "Magic Link emails use the custom branding (logo + company name) when configured",
+        "Feature gated to Enterprise plan only",
+        "Typecheck passes"
+      ],
+      "priority": 92,
+      "passes": false,
+      "notes": "Use CSS custom properties loaded dynamically from org settings. Tenant service sets them on app init."
+    },
+    {
+      "id": "US-093",
+      "title": "Implement data residency configuration for GDPR",
+      "description": "As an enterprise admin, I want to select a data residency region to comply with GDPR and data sovereignty requirements.",
+      "acceptanceCriteria": [
+        "src/app/features/settings/data-residency.component.ts: region selection page",
+        "Region options: US (us-central1), EU (europe-west3), Asia-Pacific (asia-east1) matching Firestore and Storage multi-region options",
+        "Selected region saved to organizations/{orgId}/settings.dataRegion",
+        "Warning displayed: changing region after data exists requires a migration (show confirmation dialog)",
+        "Cloud Functions read the org's dataRegion to determine which Firestore database and Storage bucket to use for that org's data",
+        "New file uploads are routed to the region-specific Storage bucket",
+        "Feature gated to Ultimate+ plans",
+        "Typecheck passes"
+      ],
+      "priority": 93,
+      "passes": false,
+      "notes": "Full data residency requires Firestore named databases (GA) and regional Storage buckets. This story sets up the configuration; actual data migration is a separate operational concern."
+    },
+    {
+      "id": "US-094",
+      "title": "Add Firestore compound indexes and Data Bundles for performance",
+      "description": "As a developer, I need compound indexes for analytics queries and Data Bundles for fast dashboard loading.",
+      "acceptanceCriteria": [
+        "firestore.indexes.json updated with compound indexes for: contracts by orgId+status, contracts by orgId+type+status, tasks by orgId+assigneeId+status, tasks by orgId+status+dueDate, auditLog by orgId+action+createdAt, contracts collectionGroup by status",
+        "functions/src/scheduled/cache-cleanup.ts extended (or new function) to generate Firestore Data Bundles for dashboard data",
+        "Data Bundle includes: contract status counts, upcoming renewals, pending task counts — pre-computed and stored in Cloud Storage",
+        "Dashboard store loads Data Bundle on init for instant rendering, then switches to live Firestore queries",
+        "Bundle regenerated every 15 minutes via Cloud Scheduler",
+        "Typecheck passes"
+      ],
+      "priority": 94,
+      "passes": false,
+      "notes": "Data Bundles are a Firestore feature that pre-packages query results for fast client-side loading. Good for dashboard widgets."
+    },
+    {
+      "id": "US-095",
+      "title": "Implement cold start optimization and security hardening",
+      "description": "As a developer, I need Cloud Functions optimized for cold starts and security headers configured for the web app.",
+      "acceptanceCriteria": [
+        "Cloud Functions configured with minInstances=1 for critical paths: reviewContract, chatWithContract, validateToken (prevents cold start on user-facing operations)",
+        "Cloud Functions use lazy imports for heavy dependencies (Vertex AI SDK, PDF parser) to reduce initialization time",
+        "Angular app configured with Content-Security-Policy headers: restrict script-src, style-src, connect-src to known origins",
+        "X-Content-Type-Options: nosniff, X-Frame-Options: DENY, Strict-Transport-Security headers set",
+        "Firebase App Check enabled for callable Cloud Functions to prevent abuse",
+        "RBAC enforcement reviewed: all routes and Cloud Functions verified to check roles appropriately",
+        "Typecheck passes"
+      ],
+      "priority": 95,
+      "passes": false,
+      "notes": "minInstances costs money (billed for idle time) so only apply to high-traffic, latency-sensitive functions."
+    },
+    {
+      "id": "US-096",
+      "title": "Write Playwright E2E tests for auth, CRUD, and upload flows",
+      "description": "As a developer, I need Playwright E2E tests covering the core user flows to prevent regressions.",
+      "acceptanceCriteria": [
+        "e2e/playwright.config.ts configured with base URL, browser settings, and Firebase emulator connection",
+        "e2e/specs/auth.spec.ts: tests sign-up, login, logout, and Google sign-in redirect (mocked)",
+        "e2e/specs/contract-crud.spec.ts: tests create project, create contract, upload PDF, view PDF, filter contracts, edit contract status",
+        "Tests use Firebase Auth emulator for authentication",
+        "Tests use Firestore emulator for data",
+        "Test fixtures: seed data for an org with projects and contracts",
+        "All tests pass in CI environment (headless Chromium)",
+        "Typecheck passes"
+      ],
+      "priority": 96,
+      "passes": false,
+      "notes": "Install @playwright/test. Use Firebase emulator suite for isolated test environments."
+    },
+    {
+      "id": "US-097",
+      "title": "Write Playwright E2E tests for AI review, Magic Link, and workflow flows",
+      "description": "As a developer, I need E2E tests covering the advanced features: AI review, guest negotiation, and workflow approval.",
+      "acceptanceCriteria": [
+        "e2e/specs/ai-review.spec.ts: tests uploading a contract, triggering AI review (with mocked Gemini response), viewing results, clicking source anchor to scroll PDF",
+        "e2e/specs/magic-link.spec.ts: tests generating Magic Link, guest accessing negotiation room (with mocked token validation), guest posting a comment, guest creating a suggestion",
+        "e2e/specs/workflow.spec.ts: tests creating a workflow, submitting an intake form, verifying approval queue item appears, approving the contract, verifying status transition",
+        "AI responses mocked at the Cloud Function level (Gemini calls intercepted and return fixture data)",
+        "All tests pass in CI environment",
+        "Test report generated with screenshots on failure",
+        "Typecheck passes"
+      ],
+      "priority": 97,
+      "passes": false,
+      "notes": "Mock external APIs (Gemini, Perplexity, DocuSign) at the function level. Use Playwright's route interception for API mocking."
+    }
+  ]
+}

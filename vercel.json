@@ -1,0 +1,5 @@
+{
+  "buildCommand": "ng build",
+  "outputDirectory": "dist/pactly-clm/browser",
+  "framework": null
+}

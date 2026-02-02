@@ -1,0 +1,111 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOrgMember(orgId) {
+      return request.auth != null
+          && request.auth.token.orgId == orgId
+          && request.auth.token.role != 'guest';
+    }
+
+    function hasRole(orgId, minRole) {
+      let roles = ['viewer', 'business', 'legal', 'admin', 'owner'];
+      return isOrgMember(orgId)
+          && roles.indexOf(request.auth.token.role) >= roles.indexOf(minRole);
+    }
+
+    function isAuthorizedGuest(contractId) {
+      return request.auth != null
+          && request.auth.token.role == 'guest'
+          && request.auth.token.allowedContractId == contractId;
+    }
+
+    match /organizations/{orgId} {
+      allow read: if isOrgMember(orgId);
+      allow write: if hasRole(orgId, 'admin');
+
+      match /members/{userId} {
+        allow read: if isOrgMember(orgId);
+        allow write: if hasRole(orgId, 'admin');
+      }
+
+      match /projects/{projectId} {
+        allow read: if isOrgMember(orgId);
+        allow create: if hasRole(orgId, 'legal');
+        allow update, delete: if hasRole(orgId, 'admin');
+
+        match /contracts/{contractId} {
+          allow read: if isOrgMember(orgId) || isAuthorizedGuest(contractId);
+          allow create: if hasRole(orgId, 'legal');
+          allow update: if hasRole(orgId, 'legal');
+
+          match /versions/{versionId} {
+            allow read: if isOrgMember(orgId) || isAuthorizedGuest(contractId);
+            allow create: if hasRole(orgId, 'legal');
+          }
+
+          match /annotations/{annotationId} {
+            allow read: if isOrgMember(orgId) || isAuthorizedGuest(contractId);
+            allow create: if isOrgMember(orgId)
+                          || (isAuthorizedGuest(contractId)
+                              && request.resource.data.authorEmail == request.auth.token.email
+                              && request.resource.data.type in ['comment', 'suggestion']);
+            allow update: if request.auth.uid == resource.data.authorId;
+            allow delete: if request.auth.uid == resource.data.authorId && isOrgMember(orgId);
+          }
+
+          match /reviews/{reviewId} {
+            allow read: if isOrgMember(orgId);
+            allow create: if hasRole(orgId, 'legal');
+          }
+
+          match /crdt/{updateId} {
+            allow read: if isOrgMember(orgId) || isAuthorizedGuest(contractId);
+            allow create: if isOrgMember(orgId) || isAuthorizedGuest(contractId);
+          }
+        }
+      }
+
+      match /tasks/{taskId} {
+        allow read: if isOrgMember(orgId);
+        allow create: if isOrgMember(orgId);
+        allow update: if isOrgMember(orgId);
+      }
+
+      match /{collection}/{docId} {
+        allow read: if isOrgMember(orgId)
+                    && collection in ['templates', 'clauses', 'playbooks', 'workflows',
+                                      'intakeForms', 'signatures', 'integrations'];
+        allow write: if hasRole(orgId, 'legal')
+                     && collection in ['templates', 'clauses', 'playbooks', 'workflows',
+                                       'intakeForms', 'signatures', 'integrations'];
+      }
+
+      match /auditLog/{logId} {
+        allow read: if hasRole(orgId, 'admin');
+        allow create: if false;
+      }
+
+      match /apiKeys/{keyId} {
+        allow read, write: if hasRole(orgId, 'admin');
+      }
+
+      match /webhooks/{webhookId} {
+        allow read, write: if hasRole(orgId, 'admin');
+      }
+    }
+
+    match /negotiation_tokens/{tokenHash} {
+      allow read, write: if false;
+    }
+
+    match /research_cache/{cacheKey} {
+      allow read, write: if false;
+    }
+
+    match /crdt/{contractId}/updates/{updateId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+    }
+  }
+}
